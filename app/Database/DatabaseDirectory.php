@@ -3,6 +3,8 @@
 require_once __DIR__ . '/DatabaseRegistry.php';
 require_once __DIR__ . '/DatabaseRegistryReader.php';
 require_once __DIR__ . '/../Runtime/DatabaseAvailabilityManager.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseAvailabilityStorage.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 require_once __DIR__ . '/../Security/DatabaseCredentialException.php';
 
 /**
@@ -19,11 +21,17 @@ final class DatabaseDirectory
     public const ACTION = 'metadata.databases';
 
     private DatabaseRegistryReader $registry;
-    private ?DatabaseAvailabilityManager $availability;
+    private ?DatabaseAvailabilityStorage $availability;
 
-    public function __construct(?DatabaseRegistryReader $registry = null, ?DatabaseAvailabilityManager $availability = null)
+    public function __construct(?DatabaseRegistryReader $registry = null, ?DatabaseAvailabilityStorage $availability = null)
     {
-        $this->registry = $registry ?? new DatabaseRegistry();
+        if ($registry === null) {
+            $factory = new StorageRepositoryFactory();
+            $this->registry = $factory->databaseRegistry();
+            $this->availability = $availability ?? $factory->databaseAvailability(null, $this->registry);
+            return;
+        }
+        $this->registry = $registry;
         $this->availability = $availability;
     }
 
@@ -73,11 +81,13 @@ final class DatabaseDirectory
         }
     }
 
-    private function availability(): DatabaseAvailabilityManager
+    private function availability(): DatabaseAvailabilityStorage
     {
-        return $this->availability ??= new DatabaseAvailabilityManager(
-            null,
-            $this->registry instanceof DatabaseRegistry ? $this->registry : null
-        );
+        if ($this->availability !== null) return $this->availability;
+        if ($this->registry instanceof DatabaseRegistry) {
+            return $this->availability = (new StorageRepositoryFactory())
+                ->databaseAvailability(null, $this->registry);
+        }
+        throw new LogicException('Database availability storage must be injected with a custom registry.');
     }
 }

@@ -118,3 +118,14 @@ restore_error_handler();
 loggerAssert($warnings === [], 'Logger emitted a PHP warning: ' . json_encode($warnings));
 
 echo "Logger tests passed.\n";
+
+$loggerItems = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($logDirectory, FilesystemIterator::SKIP_DOTS),
+    RecursiveIteratorIterator::CHILD_FIRST
+);
+foreach ($loggerItems as $loggerItem) {
+    $loggerItem->isDir()
+        ? @rmdir($loggerItem->getPathname())
+        : @unlink($loggerItem->getPathname());
+}
+@rmdir($logDirectory);

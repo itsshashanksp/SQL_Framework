@@ -12,39 +12,51 @@ require_once __DIR__ . '/../Services/AuthorizationService.php';
 require_once __DIR__ . '/../Services/ApiKeyService.php';
 require_once __DIR__ . '/../../core/Logger.php';
 require_once __DIR__ . '/../../core/OperationalLogger.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 
 final class AuthenticationMiddleware extends Middleware
 {
     private bool $enforce;
     private array $publicActions;
     private AuthSessionService $session;
-    private AuthRepository $authRepository;
+    private UserStorage $authRepository;
     private ApiKeyAuthenticator $apiKeys;
     private AuthorizationService $authorization;
     private ApiKeyService $managedApiKeys;
     private Logger $logger;
     private ApiRateLimiter $unauthenticatedRateLimiter;
+    private ?AdminConfigurationStorage $configuration;
 
     public function __construct(
         bool $enforce = false,
         array $publicActions = [],
         ?AuthSessionService $session = null,
-        ?AuthRepository $authRepository = null,
+        ?UserStorage $authRepository = null,
         ?ApiKeyAuthenticator $apiKeys = null,
         ?AuthorizationService $authorization = null,
         ?ApiKeyService $managedApiKeys = null,
         ?Logger $logger = null,
-        ?ApiRateLimiter $unauthenticatedRateLimiter = null
+        ?ApiRateLimiter $unauthenticatedRateLimiter = null,
+        ?AdminConfigurationStorage $configuration = null
     ) {
+        $factory = null;
         $this->enforce = $enforce;
         $this->publicActions = $publicActions;
         $this->session = $session ?? new AuthSessionService();
-        $this->authRepository = $authRepository ?? new AuthRepository();
+        $this->authRepository = $authRepository
+            ?? ($factory ??= new StorageRepositoryFactory())->users();
         $this->apiKeys = $apiKeys ?? new ApiKeyAuthenticator();
-        $this->authorization = $authorization ?? new AuthorizationService();
-        $this->managedApiKeys = $managedApiKeys ?? new ApiKeyService(null, $this->authRepository, $this->authorization);
+        $this->authorization = $authorization
+            ?? new AuthorizationService(($factory ??= new StorageRepositoryFactory())->authorization());
+        $this->managedApiKeys = $managedApiKeys
+            ?? new ApiKeyService(
+                ($factory ??= new StorageRepositoryFactory())->apiKeys(),
+                $this->authRepository,
+                $this->authorization
+            );
         $this->logger = $logger ?? new Logger();
         $this->unauthenticatedRateLimiter = $unauthenticatedRateLimiter ?? new ApiRateLimiter();
+        $this->configuration = $configuration;
     }
 
     public function handle(array $request): void
@@ -62,7 +74,7 @@ final class AuthenticationMiddleware extends Middleware
             return;
         }
 
-        $mode = SecurityConfiguration::authenticationMode();
+        $mode = SecurityConfiguration::authenticationMode($this->configuration);
         if ($mode === 'none') {
             if (!SecurityConfiguration::anonymousAuthenticationPermitted()) {
                 (new OperationalLogger())->warning('api', 'Anonymous API authentication refused in production', [

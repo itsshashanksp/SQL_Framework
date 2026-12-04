@@ -8,15 +8,16 @@ require_once __DIR__ . '/../Security/PasswordHasher.php';
 require_once __DIR__ . '/../Security/UserProfilePolicy.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../../core/Logger.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 
 final class UserManagementService
 {
     public function __construct(
-        private ?AuthRepository $authRepository = null,
+        private ?UserStorage $authRepository = null,
         private ?PasswordHasher $passwordHasher = null,
         private ?Logger $logger = null
     ) {
-        $this->authRepository ??= new AuthRepository();
+        $this->authRepository ??= (new StorageRepositoryFactory())->users();
         $this->passwordHasher ??= new PasswordHasher();
         $this->logger ??= new Logger();
     }

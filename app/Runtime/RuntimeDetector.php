@@ -2,9 +2,16 @@
 
 require_once __DIR__ . '/../../config/constants.php';
 require_once __DIR__ . '/../../database/drivers/SqlServerDriver.php';
+require_once __DIR__ . '/SqliteRuntimeCapability.php';
+require_once __DIR__ . '/RuntimeInformationProvider.php';
 
-final class RuntimeDetector
+final class RuntimeDetector implements RuntimeInformationProvider
 {
+    public function __construct(
+        private ?SqliteRuntimeCapability $sqliteCapability = null,
+        private ?InternalStorageConfiguration $internalStorage = null
+    ) {}
+
     public function information(): array
     {
         $family = PHP_OS_FAMILY;
@@ -21,9 +28,16 @@ final class RuntimeDetector
             'adminConsoleVersion' => '2.1',
             'odbcAvailable' => extension_loaded('odbc'),
             'pdoOdbcAvailable' => extension_loaded('pdo_odbc'),
+            'internalStorage' => $this->internalStorageInformation(),
             'supportedSqlServerDrivers' => SqlServerDriver::supportedDrivers(),
             'debugMode' => ($application['debug'] ?? false) === true,
         ];
+    }
+
+    public function internalStorageInformation(): array
+    {
+        return ($this->sqliteCapability ??= new SqliteRuntimeCapability())
+            ->report($this->internalStorage ??= new InternalStorageConfiguration());
     }
 
     /**

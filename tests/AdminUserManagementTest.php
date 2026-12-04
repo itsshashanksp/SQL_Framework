@@ -363,6 +363,7 @@ try {
     removeUserManagementFixture($concurrentDirectory);
     @unlink($adminPath);
     @unlink($adminPath . '.lock');
+    @unlink($adminPath . '.io.lock');
     @rmdir($root);
     $oldAdminPath === false
         ? putenv('GENERIC_ADMIN_CONFIG_PATH')

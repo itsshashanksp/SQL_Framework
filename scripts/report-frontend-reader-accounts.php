@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../app/Storage/StorageRepositoryFactory.php';
 
 /**
  * Read-only migration report: accounts created by the frontend before Phase 4
@@ -14,7 +15,7 @@
 require_once __DIR__ . '/../app/Repositories/AuthRepository.php';
 require_once __DIR__ . '/../app/Authorization/RoleModel.php';
 
-$users = (new AuthRepository())->load()['users'] ?? [];
+$users = (new StorageRepositoryFactory())->users()->load()['users'] ?? [];
 $accounts = array_values(array_filter($users, fn (array $user): bool =>
     ($user['backendRole'] ?? null) === RoleModel::READ_ONLY
     && ($user['frontendAccess'] ?? false) === true

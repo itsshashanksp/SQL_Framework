@@ -5,7 +5,7 @@ require_once __DIR__ . '/ApiProcessManager.php';
 final class SqlParserProcessManager extends ApiProcessManager
 {
     public function __construct(
-        ?AdminConfigurationRepository $configuration = null,
+        ?AdminConfigurationStorage $configuration = null,
         ?PortSelector $ports = null,
         ?RuntimeDetector $runtime = null,
         ?string $statePath = null,

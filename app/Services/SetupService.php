@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Repositories/AuthRepository.php';
 require_once __DIR__ . '/../Repositories/InstallationRepository.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 require_once __DIR__ . '/../Security/PasswordHasher.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../../core/Logger.php';
@@ -10,19 +11,22 @@ require_once __DIR__ . '/../Authorization/RoleModel.php';
 
 final class SetupService
 {
-    private AuthRepository $authRepository;
-    private InstallationRepository $installationRepository;
+    private UserStorage $authRepository;
+    private InstallationStorage $installationRepository;
     private PasswordHasher $passwordHasher;
     private string $lockPath;
 
     public function __construct(
-        ?AuthRepository $authRepository = null,
-        ?InstallationRepository $installationRepository = null,
+        ?UserStorage $authRepository = null,
+        ?InstallationStorage $installationRepository = null,
         ?PasswordHasher $passwordHasher = null,
         ?string $lockPath = null
     ) {
-        $this->authRepository = $authRepository ?? new AuthRepository();
-        $this->installationRepository = $installationRepository ?? new InstallationRepository();
+        $factory = null;
+        $this->authRepository = $authRepository
+            ?? ($factory ??= new StorageRepositoryFactory())->users();
+        $this->installationRepository = $installationRepository
+            ?? ($factory ??= new StorageRepositoryFactory())->installation();
         $this->passwordHasher = $passwordHasher ?? new PasswordHasher();
         $this->lockPath = $lockPath
             ?? RuntimeConfiguration::directory() . DIRECTORY_SEPARATOR . 'installation.lock';

@@ -7,11 +7,13 @@ require_once __DIR__ . '/../Database/DatabaseConnectionException.php';
 require_once __DIR__ . '/../Runtime/DatabaseAvailabilityManager.php';
 require_once __DIR__ . '/../Runtime/DatabaseAuthenticationSupport.php';
 require_once __DIR__ . '/../../database/drivers/SqlServerDriver.php';
-require_once __DIR__ . '/../Health/ApplicationHealthMonitor.php';
+require_once __DIR__ . '/../Health/ApplicationHealthOperations.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../Security/DatabaseCredentialException.php';
 require_once __DIR__ . '/../../core/Logger.php';
 require_once __DIR__ . '/../../core/OperationalLogger.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseRegistryStorage.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseAvailabilityStorage.php';
 
 /**
  * Admin Console management of server profiles and database contexts.
@@ -31,9 +33,9 @@ final class DatabaseAdministrationService
     private $controlDatabase;
 
     public function __construct(
-        private DatabaseRegistry $registry,
-        private DatabaseAvailabilityManager $availability,
-        private ApplicationHealthMonitor $health,
+        private DatabaseRegistryStorage $registry,
+        private DatabaseAvailabilityStorage $availability,
+        private ApplicationHealthOperations $health,
         callable $testDatabase,
         callable $controlDatabase,
         private ?Logger $logger = null

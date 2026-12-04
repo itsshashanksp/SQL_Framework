@@ -5,8 +5,9 @@ require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../Authorization/RoleModel.php';
 require_once __DIR__ . '/../Security/UserProfilePolicy.php';
+require_once __DIR__ . '/../Storage/Contracts/UserStorage.php';
 
-final class AuthRepository
+final class AuthRepository implements UserStorage
 {
     private string $path;
     private bool $runtimePath;

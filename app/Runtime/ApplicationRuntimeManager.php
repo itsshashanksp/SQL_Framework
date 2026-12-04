@@ -2,8 +2,9 @@
 
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
+require_once __DIR__ . '/../Storage/Contracts/ApplicationRuntimeStorage.php';
 
-final class ApplicationRuntimeManager
+final class ApplicationRuntimeManager implements ApplicationRuntimeStorage
 {
     private const SERVICES = ['api', 'sqlParser'];
 
@@ -59,11 +60,11 @@ final class ApplicationRuntimeManager
             RuntimeConfiguration::ensure();
         }
         $state = JsonFileStore::load($this->path);
-        $this->validate($state);
+        self::validateState($state);
         return $state;
     }
 
-    private function validate(array $state): void
+    public static function validateState(array $state): void
     {
         if (array_keys($state) !== ['version', 'generation', 'services']
             || ($state['version'] ?? null) !== 1
@@ -78,8 +79,8 @@ final class ApplicationRuntimeManager
             if (!is_array($runtime)
                 || array_keys($runtime) !== ['enabled', 'updatedAt', 'reloadedAt']
                 || !is_bool($runtime['enabled'] ?? null)
-                || !$this->validTimestamp($runtime['updatedAt'] ?? null)
-                || !$this->validTimestamp($runtime['reloadedAt'] ?? null)) {
+                || !self::validTimestamp($runtime['updatedAt'] ?? null)
+                || !self::validTimestamp($runtime['reloadedAt'] ?? null)) {
                 throw new RuntimeException('Invalid application runtime state.');
             }
         }
@@ -114,7 +115,7 @@ final class ApplicationRuntimeManager
         ];
     }
 
-    private function validTimestamp($value): bool
+    private static function validTimestamp($value): bool
     {
         return $value === null || (is_string($value) && strtotime($value) !== false);
     }

@@ -3,8 +3,9 @@
 require_once __DIR__ . '/../../config/constants.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
+require_once __DIR__ . '/../Storage/Contracts/InstallationStorage.php';
 
-final class InstallationRepository
+final class InstallationRepository implements InstallationStorage
 {
     private string $path;
     private bool $runtimePath;

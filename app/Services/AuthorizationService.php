@@ -6,10 +6,11 @@ require_once __DIR__ . '/../Repositories/AuthorizationRepository.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../../core/Logger.php';
 require_once __DIR__ . '/../../core/OperationalLogger.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 
 final class AuthorizationService
 {
-    public function __construct(private ?AuthorizationRepository $repository = null, private ?Logger $logger = null) { $this->repository ??= new AuthorizationRepository(); $this->logger ??= new Logger(); }
+    public function __construct(private ?AuthorizationStorage $repository = null, private ?Logger $logger = null) { $this->repository ??= (new StorageRepositoryFactory())->authorization(); $this->logger ??= new Logger(); }
 
     public function roles(): array { return $this->repository->load()['roles']; }
     public function publicRoles(): array { return $this->repository->load()['publicRoles']; }

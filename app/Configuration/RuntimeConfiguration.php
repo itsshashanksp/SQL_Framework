@@ -126,6 +126,28 @@ final class RuntimeConfiguration
         ];
     }
 
+    public static function apiKeyDefaults(): array
+    {
+        return ['version' => 3, 'keys' => []];
+    }
+
+    public static function databaseAvailabilityDefaults(): array
+    {
+        return ['version' => 2, 'databases' => []];
+    }
+
+    public static function applicationRuntimeDefaults(): array
+    {
+        return [
+            'version' => 1,
+            'generation' => 0,
+            'services' => [
+                'api' => ['enabled' => true, 'updatedAt' => null, 'reloadedAt' => null],
+                'sqlParser' => ['enabled' => true, 'updatedAt' => null, 'reloadedAt' => null],
+            ],
+        ];
+    }
+
     private static function defaults(): array
     {
         return [
@@ -133,17 +155,10 @@ final class RuntimeConfiguration
             self::INSTALLATION_FILE => self::installationDefaults(),
             self::ADMIN_FILE => self::adminDefaults(),
             self::AUTHORIZATION_FILE => self::authorizationDefaults(),
-            self::API_KEYS_FILE => ['version' => 3, 'keys' => []],
+            self::API_KEYS_FILE => self::apiKeyDefaults(),
             // Per-database availability; every database starts disconnected.
             self::DATABASE_STATE_FILE => ['version' => 2, 'databases' => new stdClass()],
-            self::APPLICATION_RUNTIME_STATE_FILE => [
-                'version' => 1,
-                'generation' => 0,
-                'services' => [
-                    'api' => ['enabled' => true, 'updatedAt' => null, 'reloadedAt' => null],
-                    'sqlParser' => ['enabled' => true, 'updatedAt' => null, 'reloadedAt' => null],
-                ],
-            ],
+            self::APPLICATION_RUNTIME_STATE_FILE => self::applicationRuntimeDefaults(),
         ];
     }
 }

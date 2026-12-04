@@ -5,18 +5,23 @@ require_once __DIR__ . '/../Repositories/AuthRepository.php';
 require_once __DIR__ . '/AuthorizationService.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../../core/Logger.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
+require_once __DIR__ . '/../Security/ApiKeyExpirationPolicy.php';
 
 final class ApiKeyService
 {
     public function __construct(
-        private ?ApiKeyRepository $keys = null,
-        private ?AuthRepository $users = null,
+        private ?ApiKeyStorage $keys = null,
+        private ?UserStorage $users = null,
         private ?AuthorizationService $authorization = null,
         private ?Logger $logger = null
     ) {
-        $this->keys ??= new ApiKeyRepository();
-        $this->users ??= new AuthRepository();
-        $this->authorization ??= new AuthorizationService();
+        $factory = null;
+        $this->keys ??= ($factory ??= new StorageRepositoryFactory())->apiKeys();
+        $this->users ??= ($factory ??= new StorageRepositoryFactory())->users();
+        $this->authorization ??= new AuthorizationService(
+            ($factory ??= new StorageRepositoryFactory())->authorization()
+        );
         $this->logger ??= new Logger();
     }
 
@@ -33,13 +38,14 @@ final class ApiKeyService
         return $this->keys->load()['keys'] !== [];
     }
 
-    public function create(string $name, string $ownerUsername, array $roles): array
+    public function create(string $name, string $ownerUsername, array $roles, ?string $expiresAt = null): array
     {
         $owner = $this->users->findUser($ownerUsername);
         if ($owner === null || !$owner['enabled']) {
             throw new ApiRequestException('API key owner is unavailable.', 'API_KEY_OWNER_UNAVAILABLE', [], 409);
         }
         $this->validateRoles($roles);
+        $expiresAt = ApiKeyExpirationPolicy::normalize($expiresAt);
         $id = bin2hex(random_bytes(8));
         $secret = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $raw = "gsk_{$id}_{$secret}";
@@ -55,6 +61,7 @@ final class ApiKeyService
             'createdAt' => gmdate(DATE_ATOM),
             'lastUsedAt' => null,
         ];
+        if ($expiresAt !== null) $record['expiresAt'] = $expiresAt;
         $safe = $this->keys->update(function (array &$value) use ($record): array {
             $value['keys'][] = $record;
             return $this->safe($record);
@@ -110,6 +117,7 @@ final class ApiKeyService
         if ($key === null
             || !$key['enabled']
             || $key['revokedAt'] !== null
+            || ApiKeyExpirationPolicy::expired($key['expiresAt'] ?? null)
             || !password_verify($match[2], $key['secretHash'])) {
             return null;
         }
@@ -158,7 +166,7 @@ final class ApiKeyService
 
     private function safe(array $key): array
     {
-        return [
+        $safe = [
             'id' => $key['id'],
             'name' => $key['name'],
             'roles' => $key['roles'],
@@ -169,5 +177,7 @@ final class ApiKeyService
             'createdAt' => $key['createdAt'],
             'lastUsedAt' => $key['lastUsedAt'],
         ];
+        if (array_key_exists('expiresAt', $key)) $safe['expiresAt'] = $key['expiresAt'];
+        return $safe;
     }
 }

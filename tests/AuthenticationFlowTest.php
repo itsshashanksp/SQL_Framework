@@ -168,5 +168,7 @@ try {
     }
     @rmdir($sessionPath);
     @unlink($authPath);
+    @unlink($authPath . '.lock');
+    @unlink($authPath . '.io.lock');
     @rmdir($directory);
 }

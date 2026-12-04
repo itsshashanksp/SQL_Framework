@@ -5,6 +5,7 @@ require_once __DIR__ . '/../Database/DatabaseContextResolver.php';
 require_once __DIR__ . '/../Database/DatabaseReferenceCollector.php';
 require_once __DIR__ . '/../Database/DatabaseDirectory.php';
 require_once __DIR__ . '/../Runtime/DatabaseAvailabilityManager.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseAvailabilityStorage.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../Requests/QueryRequestValidator.php';
 
@@ -21,7 +22,7 @@ final class DatabaseAvailabilityMiddleware extends Middleware
 {
     private DatabaseContextResolver $resolver;
 
-    public function __construct(?DatabaseAvailabilityManager $manager = null, ?DatabaseContextResolver $resolver = null)
+    public function __construct(?DatabaseAvailabilityStorage $manager = null, ?DatabaseContextResolver $resolver = null)
     {
         $this->resolver = $resolver ?? new DatabaseContextResolver(null, $manager);
     }

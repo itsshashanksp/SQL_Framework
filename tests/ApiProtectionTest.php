@@ -168,8 +168,10 @@ try {
     @rmdir($sessionPath);
     @unlink($authPath);
     @unlink($authPath . '.lock');
+    @unlink($authPath . '.io.lock');
     @unlink($adminPath);
     @unlink($adminPath . '.lock');
+    @unlink($adminPath . '.io.lock');
     @rmdir($directory);
     $oldAdminPath === false
         ? putenv('GENERIC_ADMIN_CONFIG_PATH')

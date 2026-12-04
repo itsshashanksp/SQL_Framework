@@ -7,6 +7,7 @@ require_once __DIR__ . '/../Security/DatabaseCredentialResolver.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/DatabaseRegistryMigrator.php';
 require_once __DIR__ . '/DatabaseRegistryReader.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseRegistryStorage.php';
 require_once __DIR__ . '/DatabaseServerProfile.php';
 
 /**
@@ -23,7 +24,7 @@ require_once __DIR__ . '/DatabaseServerProfile.php';
  * read-only as profile "default" hosting database "default". The first write,
  * or an explicit migration, replaces it with the registry.
  */
-final class DatabaseRegistry implements DatabaseRegistryReader
+final class DatabaseRegistry implements DatabaseRegistryStorage
 {
     public const VERSION = 2;
     public const DEFAULT_ID = 'default';

@@ -4,8 +4,9 @@ require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../Configuration/RuntimeControls.php';
 require_once __DIR__ . '/../Backup/BackupSchedule.php';
+require_once __DIR__ . '/../Storage/Contracts/AdminConfigurationStorage.php';
 
-final class AdminConfigurationRepository
+final class AdminConfigurationRepository implements AdminConfigurationStorage
 {
     public const AUTHENTICATION_MODES = ['none', 'session', 'api_key', 'session+api_key'];
     public const ALLOWED_CORS_METHODS = ['POST', 'OPTIONS'];

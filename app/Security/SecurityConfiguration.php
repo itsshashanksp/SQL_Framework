@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Repositories/AdminConfigurationRepository.php';
 require_once __DIR__ . '/../Configuration/RuntimeControls.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 
 final class SecurityConfiguration
 {
@@ -50,14 +51,14 @@ final class SecurityConfiguration
         return self::configuration()['cors']['allowedMethods'];
     }
 
-    public static function authenticationMode(): string
+    public static function authenticationMode(?AdminConfigurationStorage $configuration = null): string
     {
-        return self::configuration()['authentication']['mode'];
+        return self::configuration($configuration)['authentication']['mode'];
     }
 
-    public static function sessionOptions(): array
+    public static function sessionOptions(?AdminConfigurationStorage $configuration = null): array
     {
-        $configured = self::runtime()['session'];
+        $configured = self::runtime($configuration)['session'];
         $idle = self::integerEnvironment(
             'GENERIC_SESSION_IDLE_TIMEOUT',
             $configured['idleTimeoutSeconds'],
@@ -86,9 +87,9 @@ final class SecurityConfiguration
         ];
     }
 
-    public static function loginRateLimitOptions(): array
+    public static function loginRateLimitOptions(?AdminConfigurationStorage $configuration = null): array
     {
-        $configured = self::runtime()['rateLimit']['login'];
+        $configured = self::runtime($configuration)['rateLimit']['login'];
         return [
             // Standalone CLI jobs have no remote client boundary. The built-in
             // web server reports cli-server, so live API protection remains on.
@@ -118,19 +119,19 @@ final class SecurityConfiguration
         return self::integerEnvironment('GENERIC_MAX_RESULT_ROWS', self::MAX_RESULT_ROWS_DEFAULT, 1, self::MAX_RESULT_ROWS_MAXIMUM);
     }
 
-    public static function apiRateLimitOptions(): array
+    public static function apiRateLimitOptions(?AdminConfigurationStorage $configuration = null): array
     {
-        return self::runtime()['rateLimit']['api'];
+        return self::runtime($configuration)['rateLimit']['api'];
     }
 
-    public static function requestOptions(): array
+    public static function requestOptions(?AdminConfigurationStorage $configuration = null): array
     {
-        return self::runtime()['request'];
+        return self::runtime($configuration)['request'];
     }
 
-    public static function runtime(): array
+    public static function runtime(?AdminConfigurationStorage $configuration = null): array
     {
-        return self::configuration()['runtime'];
+        return self::configuration($configuration)['runtime'];
     }
 
     public static function clientIp(): string
@@ -145,10 +146,13 @@ final class SecurityConfiguration
         return $https === 'on' || $https === '1';
     }
 
-    private static function configuration(): array
+    private static function configuration(?AdminConfigurationStorage $configuration = null): array
     {
+        if ($configuration !== null) {
+            return $configuration->load();
+        }
         try {
-            return (new AdminConfigurationRepository())->load();
+            return (new StorageRepositoryFactory())->adminConfiguration()->load();
         } catch (Throwable $exception) {
             $defaults = AdminConfigurationRepository::defaults();
             if (self::isProduction()) {

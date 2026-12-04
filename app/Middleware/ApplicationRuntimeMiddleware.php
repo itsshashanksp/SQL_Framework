@@ -3,15 +3,17 @@
 require_once __DIR__ . '/Middleware.php';
 require_once __DIR__ . '/../Requests/ApiRequestException.php';
 require_once __DIR__ . '/../Runtime/ApplicationRuntimeManager.php';
+require_once __DIR__ . '/../Storage/Contracts/ApplicationRuntimeStorage.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 require_once __DIR__ . '/../Security/SecurityConfiguration.php';
 
 final class ApplicationRuntimeMiddleware extends Middleware
 {
     public function __construct(
         private string $service,
-        private ?ApplicationRuntimeManager $manager = null
+        private ?ApplicationRuntimeStorage $manager = null
     ) {
-        $this->manager ??= new ApplicationRuntimeManager();
+        $this->manager ??= (new StorageRepositoryFactory())->applicationRuntime();
     }
 
     public function handle(array $request): void

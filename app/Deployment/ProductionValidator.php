@@ -6,6 +6,7 @@ require_once __DIR__ . '/../Security/DatabaseTransportSecurity.php';
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../Authorization/AccessScope/AccessScopeConfiguration.php';
 require_once __DIR__ . '/../Security/SecurityConfiguration.php';
+require_once __DIR__ . '/../Runtime/RuntimeDetector.php';
 
 final class ProductionValidator
 {
@@ -34,6 +35,7 @@ final class ProductionValidator
                     'wsl' => $linux && str_contains(strtolower((string)@file_get_contents('/proc/version')), 'microsoft')],
                 'php' => ['status' => self::VALIDATED, 'version' => PHP_VERSION, 'sapi' => PHP_SAPI],
                 'extensions' => ['status' => self::VALIDATED, 'required' => $this->extensionStates()],
+                'internalStorage' => $this->internalStorage(),
                 'iis' => ['status' => $iis ? self::PARTIAL : self::NOT_EXECUTED,
                     'available' => $iis, 'reason' => $iis ? 'IIS tooling detected; live site validation is still operator-owned.' : 'IIS is unavailable in this environment.'],
                 'nginx' => ['status' => $nginx !== null ? self::PARTIAL : self::NOT_EXECUTED,
@@ -214,6 +216,20 @@ final class ProductionValidator
             $states[$extension] = extension_loaded($extension);
         }
         return $states;
+    }
+
+    /**
+     * SQLite is capability-only in Phase 3.1. JSON deployments remain valid
+     * without PDO SQLite; selecting SQLite reports an operator action instead
+     * of silently falling back or initializing a database.
+     */
+    private function internalStorage(): array
+    {
+        $capability = (new RuntimeDetector())->internalStorageInformation();
+        $status = $capability['configuredMode'] === InternalStorageConfiguration::MODE_JSON
+            && $capability['modeValid'] === true
+            ? self::VALIDATED : self::OPERATOR;
+        return ['status' => $status] + $capability;
     }
 
     private function firstCommand(array $commands): ?string

@@ -41,6 +41,41 @@ $tests = [
     __DIR__ . '/UpgradeVerificationTest.php',
     __DIR__ . '/DatabaseAvailabilityLifecycleTest.php',
     __DIR__ . '/RuntimeConfigurationBootstrapTest.php',
+    __DIR__ . '/InternalStorageFoundationTest.php',
+    __DIR__ . '/StorageInterfaceCompatibilityTest.php',
+    __DIR__ . '/InternalStorageCompositionTest.php',
+    __DIR__ . '/InternalStorageBypassTest.php',
+    __DIR__ . '/SqliteInternalStorageTest.php',
+    __DIR__ . '/SqliteIdentityAuthorityTest.php',
+    __DIR__ . '/SqliteInstallationInitializerTest.php',
+    __DIR__ . '/SqliteRuntimeCompositionTest.php',
+    __DIR__ . '/OfflineMigrationCoordinatorTest.php',
+    __DIR__ . '/ActivationSafetyFoundationTest.php',
+    __DIR__ . '/SyntheticSqliteActivationCoordinatorTest.php',
+    __DIR__ . '/ActiveSqliteBackupRecoveryTest.php',
+    __DIR__ . '/ProductionQualificationTest.php',
+    __DIR__ . '/MultiServerQualificationTest.php',
+    __DIR__ . '/DistributedStorageProtocolTest.php',
+    __DIR__ . '/DurableDistributedStorageProtocolTest.php',
+    __DIR__ . '/RepositoryBackedDistributedProtocolTest.php',
+    __DIR__ . '/CredentialTrustBoundaryTest.php',
+    __DIR__ . '/ProductionTrustProviderContractsTest.php',
+    __DIR__ . '/InfrastructureFencingQualificationTest.php',
+    __DIR__ . '/InternalStorageArchitectureDecisionTest.php',
+    __DIR__ . '/StandaloneSqliteReadinessTest.php',
+    __DIR__ . '/StandaloneRuntimeIntegrationTest.php',
+    __DIR__ . '/StandaloneOperationsIntegrationTest.php',
+    __DIR__ . '/InternalStorageBackendIsolationTest.php',
+    __DIR__ . '/ApiKeyExpirationPolicyTest.php',
+    __DIR__ . '/NativeHostMaintenanceQualificationTest.php',
+    __DIR__ . '/NativeExecutorIntegrationTest.php',
+    __DIR__ . '/WriterAdmissionAndNativeIpcTest.php',
+    __DIR__ . '/WriterClassCompositionTest.php',
+    __DIR__ . '/NativePlatformQualificationTest.php',
+    __DIR__ . '/DualPlatformNativeQualificationTest.php',
+    __DIR__ . '/SqliteRepositoryCompatibilityTest.php',
+    __DIR__ . '/SqliteJsonMigrationTest.php',
+    __DIR__ . '/SqliteBackupRestoreTest.php',
     __DIR__ . '/AuthenticationFoundationTest.php',
     __DIR__ . '/FirstTimeSetupTest.php',
     __DIR__ . '/AuthenticationFlowTest.php',
@@ -75,7 +110,12 @@ $tests = [
 // chose locations, each run gets temporary ones, inherited by every test and
 // by the PHP servers tests start, and removed afterwards.
 $isolatedRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'generic-test-run-' . bin2hex(random_bytes(6));
-foreach (['GENERIC_LOG_DIR' => 'logs', 'GENERIC_OPERATIONAL_LOG_DIR' => 'operational', 'GENERIC_SECURITY_STORAGE_DIR' => 'security'] as $name => $path) {
+foreach ([
+    'GENERIC_LOG_DIR'=>'logs',
+    'GENERIC_OPERATIONAL_LOG_DIR'=>'operational',
+    'GENERIC_SECURITY_STORAGE_DIR'=>'security',
+    'GENERIC_RUNTIME_CONFIG_DIR'=>'runtime-config',
+] as $name => $path) {
     $configured = getenv($name);
     if (is_string($configured) && trim($configured) !== '') continue;
     @mkdir($isolatedRoot . DIRECTORY_SEPARATOR . $path, 0700, true);

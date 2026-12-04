@@ -169,8 +169,14 @@ try {
     // which is distinct from the availability gate's answer.
     $gateMessage = 'Database access is currently unavailable.';
     $passed = function (string $label, array $response) use (&$failures, $gateMessage): void {
-        $connection = ['DATABASE_UNAVAILABLE', 'DATABASE_CONNECTION_FAILED', 'DATABASE_CONNECTION_TIMEOUT', 'DATABASE_AUTHENTICATION_FAILED'];
-        if ($response['status'] !== 503 || !in_array($response['code'], $connection, true) || ($response['json']['message'] ?? null) === $gateMessage) {
+        $connectionStatuses = [
+            'DATABASE_UNAVAILABLE' => 503,
+            'DATABASE_CONNECTION_FAILED' => 503,
+            'DATABASE_CONNECTION_TIMEOUT' => 504,
+            'DATABASE_AUTHENTICATION_FAILED' => 503,
+        ];
+        $expectedStatus = $connectionStatuses[$response['code']] ?? null;
+        if ($expectedStatus === null || $response['status'] !== $expectedStatus || ($response['json']['message'] ?? null) === $gateMessage) {
             $failures[] = "{$label}: did not reach execution ({$response['status']} {$response['code']} " . ($response['json']['message'] ?? '') . ')';
         }
     };

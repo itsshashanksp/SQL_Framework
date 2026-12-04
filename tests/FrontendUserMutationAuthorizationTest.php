@@ -254,5 +254,9 @@ try {
     } catch (ApiRequestException $exception) { frontendMutationAssert($exception->getErrorCode() === 'INVALID_FRONTEND_USER_REQUEST', 'Unsupported role validation returned the wrong error.'); }
     echo "Frontend user mutation authorization tests passed.\n";
 } finally {
-    frontendMutationRemove($logPath); @unlink($authPath); @unlink($authPath . '.lock'); @rmdir($directory);
+    frontendMutationRemove($logPath);
+    @unlink($authPath);
+    @unlink($authPath . '.lock');
+    @unlink($authPath . '.io.lock');
+    @rmdir($directory);
 }

@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../Database/DatabaseRegistry.php';
+require_once __DIR__ . '/../Database/DatabaseRegistryReader.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseAvailabilityStorage.php';
 
 /**
  * Per-database request-availability gate (config/database-state.json).
@@ -12,14 +14,14 @@ require_once __DIR__ . '/../../core/JsonFileStore.php';
  * state of the default database; the next change rewrites it as version 2.
  * Methods called without a database id act on the registry's default database.
  */
-final class DatabaseAvailabilityManager
+final class DatabaseAvailabilityManager implements DatabaseAvailabilityStorage
 {
     public const VERSION = 2;
 
     private string $path;
-    private ?DatabaseRegistry $registry;
+    private ?DatabaseRegistryReader $registry;
 
-    public function __construct(?string $path = null, ?DatabaseRegistry $registry = null)
+    public function __construct(?string $path = null, ?DatabaseRegistryReader $registry = null)
     {
         $this->path = $path ?? RuntimeConfiguration::path(RuntimeConfiguration::DATABASE_STATE_FILE);
         $this->registry = $registry;

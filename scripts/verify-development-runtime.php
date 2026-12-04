@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../app/Storage/StorageRepositoryFactory.php';
 
 require_once __DIR__ . '/../app/Runtime/ApiProcessManager.php';
 require_once __DIR__ . '/../app/Runtime/SqlParserProcessManager.php';
@@ -7,7 +8,7 @@ require_once __DIR__ . '/../app/Runtime/DatabaseAvailabilityManager.php';
 try {
     $api = (new ApiProcessManager())->status();
     $parser = (new SqlParserProcessManager())->status();
-    $database = (new DatabaseAvailabilityManager())->status();
+    $database = (new StorageRepositoryFactory())->databaseAvailability()->status();
     $result = [
         'api' => [
             'running' => ($api['running'] ?? false) === true,

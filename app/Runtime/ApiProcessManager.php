@@ -4,10 +4,13 @@ require_once __DIR__ . '/../Repositories/AdminConfigurationRepository.php';
 require_once __DIR__ . '/PortSelector.php';
 require_once __DIR__ . '/RuntimeDetector.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
+require_once __DIR__ . '/../Storage/Contracts/AdminConfigurationStorage.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
+require_once __DIR__ . '/ProcessControl.php';
 
-class ApiProcessManager
+class ApiProcessManager implements ProcessControl
 {
-    private AdminConfigurationRepository $configuration;
+    private AdminConfigurationStorage $configuration;
     private PortSelector $ports;
     private RuntimeDetector $runtime;
     private string $statePath;
@@ -15,7 +18,7 @@ class ApiProcessManager
     private string $service;
 
     public function __construct(
-        ?AdminConfigurationRepository $configuration = null,
+        ?AdminConfigurationStorage $configuration = null,
         ?PortSelector $ports = null,
         ?RuntimeDetector $runtime = null,
         ?string $statePath = null,
@@ -26,7 +29,7 @@ class ApiProcessManager
             throw new InvalidArgumentException('Unsupported managed service.');
         }
         $this->service = $service;
-        $this->configuration = $configuration ?? new AdminConfigurationRepository();
+        $this->configuration = $configuration ?? (new StorageRepositoryFactory())->adminConfiguration();
         $this->ports = $ports ?? new PortSelector();
         $this->runtime = $runtime ?? new RuntimeDetector();
         $this->root = $root ?? dirname(__DIR__, 2);

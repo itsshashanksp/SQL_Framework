@@ -7,8 +7,10 @@ require_once __DIR__ . '/../../core/Logger.php';
 require_once __DIR__ . '/../../core/OperationalLogger.php';
 require_once __DIR__ . '/../Repositories/AdminConfigurationRepository.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
+require_once __DIR__ . '/BackupOperations.php';
 
-final class BackupRecoveryService
+final class BackupRecoveryService implements BackupOperations
 {
     public const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
     private ApplicationBackupManager $manager;
@@ -24,7 +26,8 @@ final class BackupRecoveryService
         $this->directory = rtrim($directory ?? dirname(__DIR__, 2) . '/backups', '/\\');
         $this->logger = $logger ?? new Logger();
         $this->operationalLogger = $operationalLogger ?? new OperationalLogger();
-        $this->scheduleProvider = $scheduleProvider ?? static fn (): array => (new AdminConfigurationRepository())->load()['backup'];
+        $this->scheduleProvider = $scheduleProvider
+            ?? static fn (): array => (new StorageRepositoryFactory())->adminConfiguration()->load()['backup'];
         $this->healthCheck = $healthCheck ?? static fn (): array => (new ApplicationHealthMonitor())->restoreSafety();
     }
 

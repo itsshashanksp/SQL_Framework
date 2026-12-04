@@ -16,6 +16,7 @@
  */
 
 require_once __DIR__ . '/../app/Authorization/AccessScope/AccessScopeConfiguration.php';
+require_once __DIR__ . '/../app/Storage/StorageRepositoryFactory.php';
 require_once __DIR__ . '/../app/Authorization/AccessScope/AccessScopeReadiness.php';
 require_once __DIR__ . '/../app/Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../app/Database/DatabaseRegistry.php';
@@ -41,7 +42,7 @@ if ($configuration->state !== AccessScopeConfiguration::STATE_INVALID) {
         return is_array($value) ? $value : [];
     };
     try {
-        $databaseIds = array_keys((new DatabaseRegistry())->metadata()['databases'] ?? []);
+        $databaseIds = array_keys((new StorageRepositoryFactory())->databaseRegistry()->metadata()['databases'] ?? []);
     } catch (Throwable $exception) {
         $databaseIds = [];
         $report['warnings'][] = 'The database registry could not be read; every database is reported as unregistered.';

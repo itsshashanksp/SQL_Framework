@@ -7,25 +7,26 @@ require_once __DIR__ . '/AuthSessionService.php';
 require_once __DIR__ . '/../../core/Logger.php';
 require_once __DIR__ . '/../Security/LoginRateLimiter.php';
 require_once __DIR__ . '/../Security/SecurityConfiguration.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
 
 final class AuthService
 {
     private const DUMMY_PASSWORD_HASH = '$2y$12$.ZDQbluvjYCUXzPdpk4XxeI6c5A/kw5XFuSoh7OWgjT7S4U/pneOK';
 
-    private AuthRepository $authRepository;
+    private UserStorage $authRepository;
     private PasswordHasher $passwordHasher;
     private AuthSessionService $sessionService;
     private LoginRateLimiter $rateLimiter;
     private Logger $logger;
 
     public function __construct(
-        ?AuthRepository $authRepository = null,
+        ?UserStorage $authRepository = null,
         ?PasswordHasher $passwordHasher = null,
         ?AuthSessionService $sessionService = null,
         ?LoginRateLimiter $rateLimiter = null,
         ?Logger $logger = null
     ) {
-        $this->authRepository = $authRepository ?? new AuthRepository();
+        $this->authRepository = $authRepository ?? (new StorageRepositoryFactory())->users();
         $this->passwordHasher = $passwordHasher ?? new PasswordHasher();
         $this->sessionService = $sessionService ?? new AuthSessionService();
         $this->rateLimiter = $rateLimiter ?? new LoginRateLimiter();

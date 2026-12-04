@@ -3,8 +3,10 @@
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/../Authorization/RoleModel.php';
+require_once __DIR__ . '/../Storage/Contracts/ApiKeyStorage.php';
+require_once __DIR__ . '/../Security/ApiKeyExpirationPolicy.php';
 
-final class ApiKeyRepository
+final class ApiKeyRepository implements ApiKeyStorage
 {
     private string $path;
 
@@ -82,7 +84,7 @@ final class ApiKeyRepository
         if (!is_array($key)
             || array_diff(array_keys($key), [
                 'id', 'name', 'ownerUserId', 'roles', 'secretHash', 'fingerprint',
-                'enabled', 'revokedAt', 'createdAt', 'lastUsedAt',
+                'enabled', 'revokedAt', 'createdAt', 'lastUsedAt', 'expiresAt',
             ]) !== []) {
             return false;
         }
@@ -104,7 +106,10 @@ final class ApiKeyRepository
             && ($key['revokedAt'] === null
                 || (is_string($key['revokedAt']) && strtotime($key['revokedAt']) !== false))
             && ($key['lastUsedAt'] === null
-                || (is_string($key['lastUsedAt']) && strtotime($key['lastUsedAt']) !== false));
+                || (is_string($key['lastUsedAt']) && strtotime($key['lastUsedAt']) !== false))
+            && (!array_key_exists('expiresAt', $key)
+                || $key['expiresAt'] === null
+                || ApiKeyExpirationPolicy::valid($key['expiresAt']));
     }
 
     private function migrate(array $value): array

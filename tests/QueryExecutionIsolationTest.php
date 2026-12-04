@@ -174,3 +174,14 @@ executionAssert(!str_contains($log, 'private-filter') && !str_contains($log, 'hu
 $oldOperationalDirectory === false ? putenv('GENERIC_OPERATIONAL_LOG_DIR') : putenv('GENERIC_OPERATIONAL_LOG_DIR=' . $oldOperationalDirectory);
 
 echo "Query execution isolation tests passed.\n";
+
+$queryFixtureItems = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($logDirectory, FilesystemIterator::SKIP_DOTS),
+    RecursiveIteratorIterator::CHILD_FIRST
+);
+foreach ($queryFixtureItems as $queryFixtureItem) {
+    $queryFixtureItem->isDir()
+        ? @rmdir($queryFixtureItem->getPathname())
+        : @unlink($queryFixtureItem->getPathname());
+}
+@rmdir($logDirectory);

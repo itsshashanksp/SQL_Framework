@@ -3,8 +3,9 @@
 require_once __DIR__ . '/../Configuration/RuntimeConfiguration.php';
 require_once __DIR__ . '/../../core/JsonFileStore.php';
 require_once __DIR__ . '/../Authorization/RoleModel.php';
+require_once __DIR__ . '/../Storage/Contracts/AuthorizationStorage.php';
 
-final class AuthorizationRepository
+final class AuthorizationRepository implements AuthorizationStorage
 {
     private string $path;
 

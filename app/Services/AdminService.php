@@ -27,48 +27,63 @@ require_once __DIR__ . '/../../core/OperationalLogger.php';
 require_once __DIR__ . '/../Database/DatabaseConnectionManager.php';
 require_once __DIR__ . '/../../core/QueryEngine.php';
 require_once __DIR__ . '/DatabaseAdministrationService.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
+require_once __DIR__ . '/../Health/ApplicationHealthOperations.php';
+require_once __DIR__ . '/../Backup/BackupOperations.php';
+require_once __DIR__ . '/../Runtime/ProcessControl.php';
+require_once __DIR__ . '/../Runtime/RuntimeInformationProvider.php';
 
 final class AdminService
 {
-    private AdminConfigurationRepository $configuration;
+    private AdminConfigurationStorage $configuration;
     private string $databasePath;
-    private DatabaseRegistry $databaseRegistry;
+    private DatabaseRegistryStorage $databaseRegistry;
     private DatabaseContextResolver $databaseResolver;
     private bool $runtimeDatabasePath;
     private $connectionTester;
-    private ApiProcessManager $processManager;
-    private SqlParserProcessManager $parserProcessManager;
-    private RuntimeDetector $runtimeDetector;
+    private ProcessControl $processManager;
+    private ProcessControl $parserProcessManager;
+    private RuntimeInformationProvider $runtimeDetector;
     private DatabaseAuthenticationSupport $databaseAuthentication;
-    private DatabaseAvailabilityManager $databaseAvailability;
-    private ApplicationRuntimeManager $applicationRuntime;
+    private DatabaseAvailabilityStorage $databaseAvailability;
+    private ApplicationRuntimeStorage $applicationRuntime;
+    private InstallationStorage $installation;
     private Logger $logger;
-    private ApplicationHealthMonitor $healthMonitor;
-    private BackupRecoveryService $backupRecovery;
+    private ApplicationHealthOperations $healthMonitor;
+    private BackupOperations $backupRecovery;
+    private ApiKeyService $apiKeys;
     private ?DatabaseAdministrationService $databaseAdministration = null;
 
     public function __construct(
-        ?AdminConfigurationRepository $configuration = null,
+        ?AdminConfigurationStorage $configuration = null,
         ?string $databasePath = null,
         ?callable $connectionTester = null,
-        ?ApiProcessManager $processManager = null,
-        ?RuntimeDetector $runtimeDetector = null,
-        ?SqlParserProcessManager $parserProcessManager = null,
+        ?ProcessControl $processManager = null,
+        ?RuntimeInformationProvider $runtimeDetector = null,
+        ?ProcessControl $parserProcessManager = null,
         ?DatabaseAuthenticationSupport $databaseAuthentication = null,
-        ?DatabaseAvailabilityManager $databaseAvailability = null,
+        ?DatabaseAvailabilityStorage $databaseAvailability = null,
         ?Logger $logger = null,
-        ?ApplicationHealthMonitor $healthMonitor = null,
-        ?ApplicationRuntimeManager $applicationRuntime = null,
-        ?BackupRecoveryService $backupRecovery = null,
-        ?callable $serverInspector = null
+        ?ApplicationHealthOperations $healthMonitor = null,
+        ?ApplicationRuntimeStorage $applicationRuntime = null,
+        ?BackupOperations $backupRecovery = null,
+        ?callable $serverInspector = null,
+        ?DatabaseRegistryStorage $databaseRegistry = null,
+        ?InstallationStorage $installation = null,
+        ?ApiKeyService $apiKeys = null
     ) {
-        $this->configuration = $configuration ?? new AdminConfigurationRepository();
+        $factory = null;
+        $this->configuration = $configuration
+            ?? ($factory ??= new StorageRepositoryFactory())->adminConfiguration();
         $this->runtimeDatabasePath = $databasePath === null;
         $this->databasePath = $databasePath
             ?? dirname(__DIR__, 2) . '/database/config/database.json';
         // The single-database Admin actions manage the registry's default
         // database; the registry lives beside the V2 database.json path.
-        $this->databaseRegistry = DatabaseRegistry::forLegacyPath($this->databasePath);
+        $this->databaseRegistry = $databaseRegistry ?? ($factory ??= new StorageRepositoryFactory())->databaseRegistry(
+            dirname($this->databasePath) . DIRECTORY_SEPARATOR . 'databases.json',
+            $this->databasePath
+        );
         $this->connectionTester = $connectionTester ?? function (array $database): void {
             $driver = new SqlServerDriver($database);
             try {
@@ -81,9 +96,13 @@ final class AdminService
         $this->runtimeDetector = $runtimeDetector ?? new RuntimeDetector();
         $this->parserProcessManager = $parserProcessManager ?? new SqlParserProcessManager($this->configuration);
         $this->databaseAuthentication = $databaseAuthentication ?? new DatabaseAuthenticationSupport();
-        $this->databaseAvailability = $databaseAvailability ?? new DatabaseAvailabilityManager(null, $this->databaseRegistry);
+        $this->databaseAvailability = $databaseAvailability
+            ?? ($factory ??= new StorageRepositoryFactory())->databaseAvailability(null, $this->databaseRegistry);
         $this->databaseResolver = new DatabaseContextResolver($this->databaseRegistry, $this->databaseAvailability);
-        $this->applicationRuntime = $applicationRuntime ?? new ApplicationRuntimeManager();
+        $this->applicationRuntime = $applicationRuntime
+            ?? ($factory ??= new StorageRepositoryFactory())->applicationRuntime();
+        $this->installation = $installation
+            ?? ($factory ??= new StorageRepositoryFactory())->installation();
         $this->logger = $logger ?? new Logger();
         // A server profile check: one request-scoped connection to the profile's
         // master catalog, reporting only version, edition, and server name.
@@ -110,6 +129,7 @@ final class AdminService
             'serverInspector' => $serverInspector,
         ]);
         $this->backupRecovery = $backupRecovery ?? new BackupRecoveryService();
+        $this->apiKeys = $apiKeys ?? new ApiKeyService();
     }
 
     /** Server profiles and database contexts, managed through the registry (admin.servers.*, admin.databases.*). */
@@ -127,6 +147,7 @@ final class AdminService
 
     public function status(): array
     {
+        $internalStorage = $this->runtimeDetector->internalStorageInformation();
         $production = SecurityConfiguration::isProduction();
         $databaseAvailable = $this->databaseAvailability->available();
         $api = $production
@@ -192,6 +213,7 @@ final class AdminService
                 'phpVersion' => PHP_VERSION,
                 'odbcAvailable' => extension_loaded('odbc'),
                 'opensslAvailable' => extension_loaded('openssl'),
+                'internalStorage' => $internalStorage,
             ],
             'monitoring' => $monitoring,
         ];
@@ -200,7 +222,7 @@ final class AdminService
     public function systemInformation(): array
     {
         $runtime = $this->runtimeDetector->information();
-        $installation = (new InstallationRepository())->load();
+        $installation = $this->installation->load();
         $api = SecurityConfiguration::isProduction()
             ? $this->applicationRuntime->status('api') : $this->processManager->status();
         $parser = SecurityConfiguration::isProduction()
@@ -212,6 +234,7 @@ final class AdminService
             'status' => 'running',
             'platform' => $runtime['operatingSystem'] . ' ' . $runtime['architecture'],
             'phpRuntime' => $runtime['phpRuntime'] . ' · PHP ' . $runtime['phpVersion'],
+            'internalStorage' => $runtime['internalStorage'],
             'configurationStatus' => $installation['initialized'] ? 'initialized' : 'setup required',
             'databaseStatus' => $database['status'] ?? 'unknown',
             'services' => [
@@ -422,13 +445,13 @@ final class AdminService
             'cors' => $settings['cors'],
             'authentication' => [
                 'mode' => $settings['authentication']['mode'],
-                'apiKeyConfigured' => (new ApiKeyAuthenticator())->configured() || (new ApiKeyService())->configured(),
+                'apiKeyConfigured' => (new ApiKeyAuthenticator())->configured() || $this->apiKeys->configured(),
             ],
             'runtime' => $settings['runtime'],
             'backup' => $settings['backup'],
             'security' => [
                 'csrfEnabled' => true,
-                'session' => SecurityConfiguration::sessionOptions(),
+                'session' => SecurityConfiguration::sessionOptions($this->configuration),
             ],
             'advanced' => [
                 'debugMode' => $this->runtimeDetector->information()['debugMode'],
@@ -514,7 +537,7 @@ final class AdminService
             $settings['authentication']['mode'] = $mode;
             return [
                 'mode' => $mode,
-                'apiKeyConfigured' => (new ApiKeyAuthenticator())->configured() || (new ApiKeyService())->configured(),
+                'apiKeyConfigured' => (new ApiKeyAuthenticator())->configured() || $this->apiKeys->configured(),
             ];
         });
         $this->configurationAudit('authentication');

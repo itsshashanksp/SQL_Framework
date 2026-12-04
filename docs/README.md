@@ -47,9 +47,33 @@ the [changelog](../CHANGELOG.md). Start with the repository
 | [Authentication and authorization](Authentication-and-Authorization.md) | Modes, sessions, API keys, roles, user management |
 | [Access scopes](Access-Scopes.md) | Per-role database, table, column, SQL Resource, filter, and metadata limits; rollout; least privilege |
 | [Runtime and performance controls](Runtime-and-Performance-Controls.md) | Timeouts, rate limits, sessions, request and page limits |
+| [Internal SQLite storage foundation](Internal-SQLite-Storage.md) | Inactive connection, transaction, schema migration, validation, secure initialization, runtime composition, and read-only inspection |
+| [Internal storage interfaces](Storage-Interfaces.md) | Domain repository contracts, JSON mappings, and future transaction boundaries |
+| [Internal SQLite cutover design](Internal-SQLite-Cutover-Design.md) | Cutover analysis, offline migration constraints, authority protocol, crash recovery, and replay limitations |
+| [Internal SQLite-only blocker resolution](Internal-SQLite-Only-Blocker-Resolution.md) | Final SQLite-only authority decision, migration consistency, recovery, implementation roadmap, and explicit fresh-install status |
+| [Internal SQLite activation safety design](Internal-SQLite-Activation-Safety-Design.md) | Production trust model plus inactive safety foundation and isolated synthetic activation/recovery demonstration |
+| [Internal SQLite production qualification](Internal-SQLite-Production-Qualification.md) | Inactive trust-provider, key-custody, worker-drain, filesystem, backup, and recovery evidence contracts |
+| [Internal SQLite multi-server architecture](Internal-SQLite-Multi-Server-Architecture.md) | Mixed Linux/Windows topology decision, single-owner service boundary, domain compatibility, fencing, maintenance, activation, and disaster recovery design |
+| [Distributed internal storage protocol](Internal-Storage-Distributed-Protocol.md) | Inactive versioned eight-domain protocol, in-memory transport, fencing, idempotency, concurrency, authorization, and cache conformance harness |
+| [Durable distributed storage protocol](Internal-Storage-Durable-Protocol.md) | Canonical bounded codec, response contracts, temporary SQLite dispatcher, atomic idempotency, crash/restart, multi-process, audit, and workload-identity tests |
+| [Repository-backed distributed storage protocol](Internal-Storage-Repository-Protocol-Integration.md) | Inactive mapping from all 26 protocol commands to the actual eight SQLite repositories, atomic composites, schema-v6 generation, revisions, idempotency, and explicit compatibility limits |
+| [Credential security and trust boundaries](Internal-Storage-Credential-Trust-Boundaries.md) | Synthetic recipient-bound credential ingress, one-time API-key delivery, scoped capabilities, workload identity, fencing requirements, and production blockers |
+| [Production trust-provider contracts](Internal-Storage-Production-Trust-Providers.md) | External authority, pre-COMMIT guard limits, verified workload identity, durable capabilities, delivery authorization, expiration proposal, and host qualification blockers |
+| [Infrastructure fencing qualification](Internal-Storage-Infrastructure-Fencing-Qualification.md) | WSL2 process-fencing evidence, open-handle and pre-COMMIT race analysis, selected combined production profile, and explicit infrastructure blockers |
+| [Internal storage architecture decision](Internal-Storage-Architecture-Decision.md) | SQLite owner, PostgreSQL, and deployment-profile comparison; weighted decision; owner decisions; migration and production blockers |
+| [Standalone SQLite readiness](Internal-Storage-Standalone-SQLite-Readiness.md) | Approved single-server target, eight-domain matrix, schema 7/API-key expiration, initialization, migration, composition, concurrency, security, backup, platform and activation gates |
+| [Standalone SQLite runtime integration](Internal-Storage-Standalone-Runtime-Integration.md) | Production consumer inventory, dependency graph, inactive real-service composition, JSON coupling, maintenance/drain evidence, host adapters and read-only preflight |
+| [Standalone operations integration](Internal-Storage-Standalone-Operations-Integration.md) | Backend-aware health/backup, full AdminService candidate, setup recovery, maintenance-controller contract and native qualification plans |
+| [Native host maintenance and qualification](Internal-Storage-Native-Host-Qualification.md) | Inactive IIS/PHP-FPM adapters, durable writer barrier, trusted evidence, qualification matrices, key custody, monitoring and recovery runbooks |
+| [Native executor integration](Internal-Storage-Native-Executor-Integration.md) | Authenticated executor protocol, replay protection, platform clients, writer coverage audit, independent release gates, key and monitoring contracts |
+| [Writer admission and native IPC](Internal-Storage-Writer-Admission-And-Native-IPC.md) | Central SQLite mutation admission, setup ownership, mutation inventory, Unix socket transport, Windows pipe boundary, failure injection, and native qualification blockers |
+| [Native platform qualification](Internal-Storage-Native-Platform-Qualification.md) | Windows server specification, Linux local-agent boundary, writer inventory, platform matrices, evidence classification, release gates, and operational blockers |
+| [Dual-platform native qualification](Internal-Storage-Dual-Platform-Native-Qualification.md) | Authenticated native evidence, host procedures, Windows server blocker, operational audits, runbooks, independent gates, and blocker register |
+| [Phase 3.7B-25A finalization](Internal-Storage-Phase-3.7B-25A-Finalization.md) | Source/security audit findings, WSL2 hardening, Windows helper specification, consolidated blockers, and native 25B handoff |
+| [Native Linux fencing plan](Internal-Storage-Native-Linux-Fencing-Plan.md) | Ubuntu combined-fencing profile, supervisor/authority/storage ordering, execution gates, evidence, cleanup, and blocked status |
 | [Monitoring and health](Monitoring-and-Health.md) | Liveness, readiness, detailed health |
 | [Logging](Logging.md) | Operational and audit logs |
-| [Backup and recovery](Backup-and-Recovery.md) | Application configuration backups and restore |
+| [Backup and recovery](Backup-and-Recovery.md) | Application configuration backups plus isolated active SQLite format-6 and staged-recovery contracts |
 
 ## Security
 

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../app/Storage/StorageRepositoryFactory.php';
 
 require_once __DIR__ . '/../app/Runtime/DatabaseAvailabilityManager.php';
 require_once __DIR__ . '/../app/Services/AdminService.php';
@@ -11,9 +12,9 @@ if (!in_array($operation, ['connect', 'disconnect', 'restart', 'status'], true))
 
 try {
     if ($operation === 'status') {
-        $result = (new DatabaseAvailabilityManager())->status();
+        $result = (new StorageRepositoryFactory())->databaseAvailability()->status();
     } elseif ($operation === 'disconnect') {
-        $result = (new DatabaseAvailabilityManager())->setAvailable(false);
+        $result = (new StorageRepositoryFactory())->databaseAvailability()->setAvailable(false);
     } else {
         $result = (new AdminService())->controlDatabase($operation);
     }

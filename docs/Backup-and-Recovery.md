@@ -46,6 +46,72 @@ availability/PID/process/lock/rate-limit state, logs, uploads, exports,
 temporary files, backup files, unrelated configuration, and SQL Server data.
 Runtime availability is host state and is neither backed up nor restored.
 
+## Internal SQLite shadow archives (format 5)
+
+Phase 3.6 adds a separate, inactive backup format for the internal SQLite
+`shadow` produced by the controlled JSON migration. It does not replace or
+extend `ApplicationBackupManager`: JSON configuration recovery points remain
+formats 2 through 4, keep their existing Admin/CLI behavior, and remain the
+only operational configuration restore mechanism. JSON remains authoritative
+and SQLite activation remains disabled.
+
+A format 5 SQLite shadow archive contains exactly:
+
+```text
+manifest.json
+signature.json
+storage/internal.sqlite
+```
+
+Creation uses the SQLite online backup API, not a raw copy of the main database
+file. The resulting payload is a consistent snapshot of committed data even
+when the source uses WAL or concurrent reads/writes occur. Creation does not
+force a source checkpoint and does not alter the source database, WAL, or SHM
+files. Only a schema-valid Phase 3.5 `shadow`, with its provisional migration
+record and all eight domain fingerprints, is accepted.
+
+The format 5 manifest records schema/migration metadata and the payload's size
+and SHA-256 checksum. The canonical manifest is signed with the same external
+backup-signing-key mechanism using HMAC-SHA256. Verification validates the
+strict ZIP allowlist, signature, checksum, SQLite header, migration history and
+checksums, required schema, storage metadata, shadow import metadata,
+foreign-key integrity, and `PRAGMA quick_check`. Unsupported future schemas,
+corrupt payloads, linked entries, traversal, and unexpected content fail
+closed.
+
+Format 5 archives are signed but **not encrypted**. Their database payload may
+contain password/API-key hashes and opaque encrypted SQL Server envelopes.
+Signature and checksum protection provide authenticity and integrity, not
+confidentiality. Store these archives in access-controlled owner-restricted
+storage, use organization-approved encryption at rest and for off-host transfer
+when policy requires it, and keep signing and credential-encryption keys in
+separate custody. Neither key is included in the archive.
+
+Format 5 is limited to migration/shadow recovery before authority publication.
+It cannot restore an active authority, operational generation registry or
+activation journal. Format 6 is the separate encrypted operational snapshot
+for an already active SQLite authority and is restored only into protected
+staging. The formats are intentionally non-interchangeable; neither format
+activates storage or replaces the authoritative JSON recovery workflow while
+JSON mode remains active.
+
+Restore is staging-only. It verifies the archive before writing, creates a new
+private staging directory, validates the staged database again, and preserves
+the `shadow` state, generation, and migration metadata. It refuses existing
+destinations and never overwrites configured storage, activates SQLite, changes
+runtime mode, converts data back to JSON, or modifies live JSON configuration.
+Failure cleanup is limited to operation-owned temporary or newly staged files.
+
+The SQLite snapshot path requires both PDO SQLite and the PHP `SQLite3` online
+backup API. Use a protected local filesystem: network shares are unsupported.
+Linux should enforce `0700` directories and `0600` files; Windows deployments
+must apply equivalent NTFS ACLs. Atomic publication/staging renames require the
+temporary and final locations to share a filesystem. Validate open-handle,
+antivirus, disk-full, interruption, and service-identity behavior on the actual
+IIS/Windows or PHP-FPM/Linux deployment before relying on the workflow. Format
+5 currently inherits the safe ZIP reader's 5 MiB per-entry limit; an oversized
+shadow is rejected without an unsafe raw-copy fallback.
+
 ## Integrity and authenticity
 
 SHA-256 file checksums detect missing or changed content. A HMAC-SHA256
@@ -229,3 +295,82 @@ Production validation must still exercise IIS/NTFS and Nginx/PHP-FPM/POSIX
 identities, browser download/file-picker behavior, key custody and rotation,
 off-host transfer, interrupted operations, full host rebuild, and an isolated
 end-to-end restore. A backup is proven only after a successful restore exercise.
+
+## Isolated active SQLite format 6
+
+Phase 3.7B-8B adds a separate, synthetic-harness-only active SQLite backup and
+staged-recovery library. It is not called by this document's scheduler, Admin
+Console, HTTP/CLI routes, startup, health checks, or production backup service.
+Format 5 remains the unchanged plaintext shadow format; format 6 is never
+accepted as format 5 and is not a replacement for the current JSON recovery
+points while JSON remains authoritative.
+
+Format 6 is a strict non-compressed streaming container. It contains one
+canonical manifest, one HMAC-SHA256 manifest authenticator, and one
+chunk-framed encrypted SQLite payload. It has no extractable entry names or
+path resolution. The manifest binds the backup, deployment, installation,
+database, authority, activation operation, authority-key version, schema,
+snapshot storage and activation generations, activation time, external
+registry record, committed journal head, payload lengths and SHA-256 digests,
+creation time, and cryptographic key identifiers. Unknown or missing fields,
+unsupported versions, and inconsistent metadata fail closed.
+
+The payload uses libsodium's XChaCha20-Poly1305 secretstream construction with
+a new random header/nonce for every encryption and 1 MiB plaintext chunks. The
+manifest is authenticated with a separate HMAC key and binds the ciphertext
+digest. Backup encryption and authentication keys must each contain at least
+256 bits and must be distinct from each other and from authority, registry,
+journal, maintenance, approval, and database-credential keys. Archives contain
+key identifiers only. Key custody, escrow, rotation, and revocation remain a
+deployment-control responsibility; this phase does not invent a production
+secret provider. Restoring an older key version requires separately approved
+key recovery, never an embedded archive key.
+
+Before snapshotting, the library validates the active database, all eight
+domains, authority format 2, external generation, and the complete committed
+activation journal. SQLite's online-backup API creates the snapshot while WAL
+writes may continue. It uses a 5000 ms busy timeout and three bounded attempts.
+The snapshot is then independently validated, and authority, registry, and
+journal fingerprints are re-read after encryption. A concurrent ordinary
+database write may make the snapshot generation differ from the source's later
+generation; the manifest deliberately records the validated snapshot's actual
+generation. A concurrent authority/registry/journal transition makes the
+binding ambiguous and fails the operation.
+
+Restore authenticates the manifest before using its metadata, decrypts in
+bounded chunks into an owner-restricted operation directory, and validates the
+SQLite header, migration history/checksums, schema, integrity, foreign keys,
+active lifecycle, identities, generations, and all eight domains. It then
+publishes only a new non-operational staging directory. It never overwrites an
+active database, publishes authority, changes the external registry or journal,
+switches runtime storage, or falls back to JSON. The read-only planner reports
+whether the candidate matches current authority, is older than trusted
+generation, needs authority reconciliation or registry re-anchoring, lacks
+trusted state, conflicts in identity, or needs manual approval. Staging is not
+operational recovery.
+
+Memory use is bounded primarily by the SQLite native online-backup operation,
+one 1 MiB encryption/decryption chunk, and small control documents. Temporary
+disk requires approximately one plaintext snapshot plus one encrypted payload
+during creation, and one decrypted database during staging. Synthetic tests
+with a payload above the old 5 MiB format-5 limit record archive bytes,
+duration, restore-validation duration, and the 1 MiB chunk ceiling. These are
+test observations, not production capacity or recovery-time guarantees.
+
+Publication uses an owner-restricted same-filesystem temporary file, file
+flush, no-replace hard-link publication, read-back authentication, and POSIX
+parent-directory synchronization. Restore similarly uses an explicitly new
+owner-restricted directory. PHP cannot portably synchronize Windows directory
+metadata, and neither WSL tests nor these calls prove power-loss durability,
+NTFS ACL behavior, antivirus/open-handle behavior, retention, off-host
+immutability, or production recovery objectives. Those remain release gates.
+
+The inactive evidence and recovery-authorization requirements are defined in
+[Internal SQLite production qualification](Internal-SQLite-Production-Qualification.md).
+Phase 3.7B-8C does not connect format 6 to scheduling or promote staged data.
+
+For a multi-server deployment, the single fenced storage owner is responsible
+for snapshot creation. Application nodes never copy SQLite/WAL files. Owner
+replacement, external-generation reconciliation, a successor authority epoch,
+and cluster-wide restart are described in
+[Internal SQLite multi-server architecture](Internal-SQLite-Multi-Server-Architecture.md).

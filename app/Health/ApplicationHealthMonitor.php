@@ -15,13 +15,16 @@ require_once __DIR__ . '/../Repositories/AuthorizationRepository.php';
 require_once __DIR__ . '/../Repositories/ApiKeyRepository.php';
 require_once __DIR__ . '/../Security/SecurityConfiguration.php';
 require_once __DIR__ . '/../Security/DatabaseTransportSecurity.php';
+require_once __DIR__ . '/../Storage/Contracts/DatabaseRegistryStorage.php';
+require_once __DIR__ . '/../Storage/StorageRepositoryFactory.php';
+require_once __DIR__ . '/ApplicationHealthOperations.php';
 
-final class ApplicationHealthMonitor
+final class ApplicationHealthMonitor implements ApplicationHealthOperations
 {
     private string $root;
     private string $configurationDirectory;
     private string $databasePath;
-    private DatabaseRegistry $registry;
+    private DatabaseRegistryStorage $registry;
     private string $runtimeDirectory;
     private string $logDirectory;
     private string $databaseCachePath;
@@ -33,6 +36,10 @@ final class ApplicationHealthMonitor
     private $serverInspector;
     private $databaseAvailable;
     private $diskSpace;
+    /** @var null|callable(): array{status:string,category:string} */
+    private $configurationHealthProbe;
+    /** @var null|callable(): array{status:string,category:string} */
+    private $applicationReadinessProbe;
     private ?bool $production;
 
     public function __construct(array $options = [])
@@ -41,7 +48,10 @@ final class ApplicationHealthMonitor
         $this->configurationDirectory = $options['configurationDirectory'] ?? RuntimeConfiguration::directory();
         $this->databasePath = $options['databasePath'] ?? $this->root . '/database/config/database.json';
         // databasePath is the V2 file; the V3 registry is stored beside it.
-        $this->registry = $options['registry'] ?? DatabaseRegistry::forLegacyPath($this->databasePath);
+        $this->registry = $options['registry'] ?? (new StorageRepositoryFactory())->databaseRegistry(
+            dirname($this->databasePath) . DIRECTORY_SEPARATOR . 'databases.json',
+            $this->databasePath
+        );
         $this->runtimeDirectory = $options['runtimeDirectory'] ?? $this->root . '/runtime';
         $this->logDirectory = $options['logDirectory'] ?? $this->root . '/logs';
         $this->databaseCachePath = $options['databaseCachePath']
@@ -53,6 +63,8 @@ final class ApplicationHealthMonitor
         $this->serverInspector = $options['serverInspector'] ?? null;
         $this->databaseAvailable = $options['databaseAvailable'] ?? null;
         $this->diskSpace = $options['diskSpace'] ?? static fn (string $path) => @disk_free_space($path);
+        $this->configurationHealthProbe = $options['configurationHealth'] ?? null;
+        $this->applicationReadinessProbe = $options['applicationReadiness'] ?? null;
         $this->production = isset($options['production']) ? (bool)$options['production'] : null;
     }
 
@@ -148,6 +160,19 @@ final class ApplicationHealthMonitor
 
     private function configurationHealth(): array
     {
+        if (is_callable($this->configurationHealthProbe)) {
+            try {
+                $result = ($this->configurationHealthProbe)();
+                if (!is_array($result)
+                    || !in_array($result['status'] ?? null, ['healthy', 'degraded', 'unhealthy'], true)
+                    || !is_string($result['category'] ?? null)) {
+                    throw new RuntimeException('Invalid configuration health result.');
+                }
+                return $result;
+            } catch (Throwable) {
+                return ['status' => 'unhealthy', 'category' => 'configuration_invalid'];
+            }
+        }
         $files = ['auth.json', 'installation.json', 'admin.json', 'authorization.json',
             'api-keys.json', 'database-state.json', 'application-runtime-state.json'];
         foreach ($files as $file) {
@@ -321,6 +346,19 @@ final class ApplicationHealthMonitor
 
     private function applicationReadiness(): array
     {
+        if (is_callable($this->applicationReadinessProbe)) {
+            try {
+                $result = ($this->applicationReadinessProbe)();
+                if (!is_array($result)
+                    || !in_array($result['status'] ?? null, ['healthy', 'unhealthy'], true)
+                    || !is_string($result['category'] ?? null)) {
+                    throw new RuntimeException('Invalid application readiness result.');
+                }
+                return $result;
+            } catch (Throwable) {
+                return ['status' => 'unhealthy', 'category' => 'configuration_invalid'];
+            }
+        }
         if (!($this->production ?? SecurityConfiguration::isProduction())) {
             return ['status' => 'healthy', 'category' => 'process_managed'];
         }

@@ -155,6 +155,46 @@ database is the default.
 See [JSON request reference](docs/JSON-Request-Reference.md#database-selection)
 and [Limitations](docs/Limitations.md#multi-database-v3).
 
+## Future internal SQLite storage
+
+Framework is preparing a local SQLite control store for application-owned
+configuration. It will not replace SQL Server or hold business data. The
+current release continues to use JSON configuration exclusively. An explicit,
+inactive SQLite-first fresh-install initializer and shadow import tooling now
+exist for verification. An inactive authority-bound runtime composer and a
+read-only `cutover_ready` inspector are also available to tests and future
+integration, but none is connected to startup and SQLite activation is not
+available. Inactive offline migration coordination, authenticated consistency
+attestation, and authority-record publication preparation are also implemented
+for synthetic verification only. See the
+[internal SQLite storage foundation](docs/Internal-SQLite-Storage.md) for the
+current capability and path rules. The separately reviewed
+[activation safety design](docs/Internal-SQLite-Activation-Safety-Design.md)
+defines the still-unimplemented production trust, recovery, and worker-control
+requirements. Its external-generation, authenticated-journal, recovery-inspection,
+and authority-v2 primitives are available only for isolated synthetic tests;
+an activation coordinator now exercises those primitives only within a marked
+system-temporary test harness. None is connected to operational routing.
+Encrypted format-6 backup/staging and production-evidence qualification are
+also isolated test-only libraries. The
+[production qualification contract](docs/Internal-SQLite-Production-Qualification.md),
+[multi-server architecture decision](docs/Internal-SQLite-Multi-Server-Architecture.md),
+[distributed protocol conformance harness](docs/Internal-Storage-Distributed-Protocol.md),
+[durable protocol foundation](docs/Internal-Storage-Durable-Protocol.md), and the
+inactive [repository-backed protocol integration](docs/Internal-Storage-Repository-Protocol-Integration.md)
+with its [credential trust-boundary design](docs/Internal-Storage-Credential-Trust-Boundaries.md),
+[production trust-provider contracts](docs/Internal-Storage-Production-Trust-Providers.md),
+[infrastructure fencing qualification](docs/Internal-Storage-Infrastructure-Fencing-Qualification.md),
+[architecture decision](docs/Internal-Storage-Architecture-Decision.md),
+[standalone SQLite readiness assessment](docs/Internal-Storage-Standalone-SQLite-Readiness.md),
+[standalone runtime integration](docs/Internal-Storage-Standalone-Runtime-Integration.md),
+[standalone operations integration](docs/Internal-Storage-Standalone-Operations-Integration.md),
+[native host maintenance and qualification](docs/Internal-Storage-Native-Host-Qualification.md),
+[native executor integration](docs/Internal-Storage-Native-Executor-Integration.md),
+and [native Linux fencing plan](docs/Internal-Storage-Native-Linux-Fencing-Plan.md)
+list the real provider, key, worker, filesystem, and recovery evidence still
+required; a qualification result never authorizes activation.
+
 ## Authorization
 
 Sessions, API keys, the legacy key, and anonymous mode all resolve to the same
@@ -358,6 +398,12 @@ php -n tests/run.php
 The suite is database-independent and needs no SQL Server, ODBC, or credentials;
 it does not prove behavior against a real SQL Server, which should be verified
 on a dedicated non-production server. See [Testing](docs/Testing.md).
+
+The inactive internal-storage candidate's writer-admission and local executor
+boundaries are documented in [Writer admission and native IPC](docs/Internal-Storage-Writer-Admission-And-Native-IPC.md).
+Native Windows and Linux qualification status is tracked in [Native platform qualification](docs/Internal-Storage-Native-Platform-Qualification.md).
+The executable Phase 3.7B-24 procedures and operational blocker register are in [dual-platform native qualification](docs/Internal-Storage-Dual-Platform-Native-Qualification.md).
+The final WSL2 audit and native-host handoff are documented in [Phase 3.7B-25A finalization](docs/Internal-Storage-Phase-3.7B-25A-Finalization.md).
 
 ## Repository layout
 
