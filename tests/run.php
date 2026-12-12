@@ -72,6 +72,7 @@ $tests = [
     __DIR__ . '/WriterAdmissionAndNativeIpcTest.php',
     __DIR__ . '/WriterClassCompositionTest.php',
     __DIR__ . '/NativePlatformQualificationTest.php',
+    __DIR__ . '/WindowsNativeExecutorSourceTest.php',
     __DIR__ . '/DualPlatformNativeQualificationTest.php',
     __DIR__ . '/SqliteRepositoryCompatibilityTest.php',
     __DIR__ . '/SqliteJsonMigrationTest.php',

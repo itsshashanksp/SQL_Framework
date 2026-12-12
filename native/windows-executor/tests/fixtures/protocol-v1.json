@@ -1,0 +1,34 @@
+{
+  "keyHex": "1111111111111111111111111111111111111111111111111111111111111111",
+  "validRequest": {
+    "authorizationContext": {"approvalId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","operatorId":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","scope":"host_maintenance"},
+    "databaseId":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "deploymentId":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "expiresAt":"2030-01-01T00:01:00+00:00",
+    "hostId":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "installationId":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "issuedAt":"2030-01-01T00:00:00+00:00",
+    "maintenanceGeneration":7,
+    "maintenanceRequestId":"11111111111111111111111111111111",
+    "operation":"validate_identity",
+    "parameters":{"applicationPool":"Generic-Test-Pool","databaseId":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","databasePath":"C:\\\\ProgramData\\\\GenericReporting\\\\internal.sqlite","deploymentId":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","expectedIdentity":"S-1-5-80-12345","hostId":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","installationId":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"},
+    "platform":"windows",
+    "protocolVersion":1,
+    "requestId":"22222222222222222222222222222222",
+    "signature":"fce7cc6e68c60d1e33706ce07746eb3fb09e3c328f836aecd7d7c2a88ef2e756"
+  },
+  "validResponse": {
+    "evidenceReference":"3c4d2dce44d21970eb3b3bfc4a8e6dce1bd7d1e9f81d68df149122a865a10b0c",
+    "executionStatus":"success",
+    "hostId":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "observedState":{"target":"verified"},
+    "operation":"validate_identity",
+    "protocolVersion":1,
+    "redactedDiagnostic":null,
+    "requestId":"22222222222222222222222222222222",
+    "resultCode":"operation_succeeded",
+    "timestamp":"2030-01-01T00:00:01+00:00",
+    "signature":"8e42e9f85af4925c07b8452494e6bfa00683cfb957f70a51b02f36121ae0c11a"
+  },
+  "invalidCases":["invalid_authentication","zero_length_frame","oversized_frame","truncated_frame","unsupported_protocol_version","unknown_field","duplicate_field","invalid_operation","expired_request","replayed_request","generation_mismatch"]
+}

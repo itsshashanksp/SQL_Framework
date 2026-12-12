@@ -7,6 +7,19 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
 
 ### Added
 
+- **Unreleased, experimental internal storage foundation:** backend-neutral
+  storage contracts, an inactive SQLite schema and eight repository domains,
+  transaction and generation management, writer admission, initialization,
+  offline JSON migration with shadow verification, encrypted backup, protected
+  staging recovery, and qualification infrastructure. This work is preserved
+  for future continuation and is not an available production backend.
+- **Incomplete Windows native executor candidate:** isolated Rust source for a
+  local-only named-pipe helper, PHP signed server-proof integration,
+  cross-language protocol fixtures, persistent replay protection, and 15
+  additional Windows-native qualification categories. The Rust source has not
+  compiled, most IIS/FastCGI and writer-inspection operations intentionally
+  return unsupported, and no helper service is installed.
+
 - A tracked, opt-in `examples/` library now preserves application SQL Resources,
   provides generic read-only SQL and validated API request examples, and tests
   that examples stay outside live discovery. Runtime `queries/reports/` and
@@ -18,6 +31,12 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
   are never production discovery inputs.
 
 ### Security
+
+- The experimental storage line includes purpose-bound credential and backup
+  protection, authenticated native-executor frames, strict operation/target
+  allowlists, bounded IPC, replay protection, durable writer fencing, and
+  fail-closed platform gates. Native Windows/Linux and operational evidence is
+  incomplete, so these controls do not authorize production activation.
 
 - **Access scopes** (`config/access-scopes.json`) limit each role, and every
   principal with frontend access, to approved databases, tables, columns, SQL
@@ -42,6 +61,11 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
   columns listed for review), and `check-database-privileges.php`.
 
 ### Changed
+
+- SQLite Internal Storage development is **ON HOLD**. Development temporarily
+  suspended. Remaining implementation and qualification activities are
+  retained for future continuation on `feature/sqlite-internal-storage`.
+  Production remains JSON-backed and SQLite activation remains disabled.
 
 - **SQL Resource IDs (breaking for direct API clients).** The TOP-10
   month-wise category report released as `widgets/TOP-10-month-Wise-Category-wise`
@@ -85,6 +109,14 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
   regardless of database state instead of `503 DATABASE_UNAVAILABLE`; data
   actions are gated as before. Tests no longer depend on the deployment's own
   database registry, which made `AuthorizationApiCoverageTest` fail in CI.
+
+### Deprecated
+
+- No released functionality is deprecated by the suspended SQLite initiative.
+
+### Removed
+
+- No released functionality is removed by the suspended SQLite initiative.
 
 ## [3.0.0] - 2026-10-09
 

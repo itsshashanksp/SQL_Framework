@@ -20,7 +20,7 @@ Production `StorageRepositoryFactory` remains JSON-only. Internal SQLite, activa
 | 25A-MIG-004 | High | `JsonSnapshotCapture` opened source `.io.lock` paths without rejecting symlinks and allowed symlinked source files. | An offline migration invocation could read a substituted source or chmod a symlink target. | Fixed: source directory/file/lock symlinks are rejected and lock ownership/mode is verified on Unix. |
 | 25A-EXEC-005 | High | `NativeExecutorTargetPolicy` compared configured scalar targets but did not constrain `inspect_handles.paths`, `verify_writer_absent.processId`, or `workerClass`. | A signed request could direct an otherwise allowlisted handler at arbitrary local paths or an unregistered writer class. | Fixed: core/scalar targets are mandatory, handle paths are exactly database/WAL/SHM, PID must be positive, writer class must be one of seven, and malformed/extra command fields fail in `HostMaintenanceCommand`. |
 | 25A-ARCH-006 | Informational | Public low-level transaction APIs can execute schema/lifecycle work without normal runtime admission. | Future misuse could bypass the intended repository mutation boundary. | Intentional for explicit initialization/migration/inspection code. All eight runtime repositories use `write()` and unadmitted repository mutations fail. Retain static/runtime coverage. |
-| 25A-WIN-007 | Blocker | Windows named-pipe client exists; secure server does not. PHP lacks a suitable verified direct API boundary in this environment. | Windows executor cannot be authenticated or qualified natively. | Not implemented. Exact helper specification is below; status remains BLOCKED. |
+| 25A-WIN-007 | Blocker | Phase 25B now contains an inactive Rust named-pipe server source candidate and a PHP signed server-proof exchange, but it has not compiled or run on Windows and most host operations remain explicitly unsupported. | Windows executor cannot be installed or qualified natively. | Partially implemented at source level. Native build, security review, handlers, signing and qualification remain BLOCKED. |
 | 25A-NATIVE-008 | Blocker | Only WSL2 is available; no Windows Server or native Linux fixture/authorization exists. | Filesystem, service identity, crash, and writer-exclusion claims cannot be made. | Handoff prepared; both native gates remain BLOCKED. |
 | 25A-OPS-009 | Blocker | Key, scheduler, monitoring, incident, restore, and runbook approvals have no supplied organizational evidence. | Technical readiness could be mistaken for operational approval. | Consolidated register below; operational readiness remains BLOCKED. |
 
@@ -97,7 +97,18 @@ Required server APIs and behavior:
 
 Build requirements: pinned Rust toolchain and dependencies, reproducible release flags, warnings denied, static analysis, SBOM, source revision embedded in metadata, SHA-256 artifact digest, Authenticode signing through the approved organization identity, signature verification at install/startup, and independent security review. Never download or compile the helper during application startup.
 
-Native tests must cover authorized/unauthorized SIDs, wrong client/server process, remote rejection, impersonation cleanup, malformed/partial/oversized messages, timeout/cancellation, replay, stale generation, server termination, concurrent clients, restart, ACL inheritance, endpoint cleanup, and signature/digest mismatch. Until those pass on disposable Windows Server, the server is **UNIMPLEMENTED / UNVERIFIED / BLOCKED**.
+Native tests must cover authorized/unauthorized SIDs, wrong client/server process, remote rejection, impersonation cleanup, malformed/partial/oversized messages, timeout/cancellation, replay, stale generation, server termination, concurrent clients, restart, ACL inheritance, endpoint cleanup, and signature/digest mismatch.
+
+Phase 25B added the isolated source under `native/windows-executor`, explicit
+pipe DACL construction, remote rejection, overlapped/cancellable framing,
+Windows caller-token/process-image checks, signed PHP server proof, strict
+protocol decoding, and persistent authenticated replay state. The current WSL2
+host has no Rust/MSVC toolchain, so no `Cargo.lock`, compilation, cross-build,
+binary signing, or native execution claim exists. Only `validate_identity` has
+a non-mutating implementation; IIS/FastCGI, inventory, handle and resume
+operations fail closed as unsupported. Until these source blockers are closed
+and the tests pass on disposable Windows Server, the server is **PARTIALLY
+IMPLEMENTED / UNVERIFIED / BLOCKED**.
 
 ## Consolidated operational blocker register
 

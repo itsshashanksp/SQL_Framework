@@ -11,6 +11,7 @@ contract until it is implemented, tested, and documented.
 | v2.0.0 | Platform expansion and security | Completed (2026-10-05) |
 | v2.1.0 | Security verification, operational hardening, and generic authorization | Completed |
 | v3.0.0 | Multi-database support for SQL Server | Completed (2026-10-09) |
+| SQLite Internal Storage | Inactive internal framework storage candidate | On hold; JSON remains authoritative |
 | v3.1 | Developer experience and API integration | Upcoming |
 
 ## Completed
@@ -81,6 +82,100 @@ authorization; persistent connections and pools; cross-request metadata
 caching and cross-database metadata federation; cross-database write sources;
 encryption-key re-encryption tooling. Execution against a real SQL Server was
 not part of the repository verification.
+
+### SQLite Internal Storage — development suspended
+
+**Initiative status:** ON HOLD. Development temporarily suspended. Remaining
+implementation and qualification activities are retained for future
+continuation.
+
+This initiative evolved the framework's operational configuration storage
+behind backend-neutral contracts without changing the released product's data
+access architecture. Production continues to use JSON for operational state
+and the configured application database driver for business data. SQLite
+activation is disabled.
+
+The preserved development line contains these completed source-level
+milestones:
+
+- backend-neutral contracts for installation, users, API keys, authorization,
+  administrative configuration, database registry, database availability, and
+  application runtime state;
+- SQLite schema management, eight repository domains, transaction ownership,
+  nested rollback behavior, generation tracking, and integrity validation;
+- encryption and purpose separation for credentials, backup material, and
+  maintenance evidence, with plaintext-secret regression coverage;
+- JSON/SQLite backend isolation and inactive runtime composition;
+- durable writer admission, maintenance fencing, writer-class inventory, and
+  fail-closed stale-writer handling;
+- explicit first-boot initialization and offline JSON-to-SQLite migration with
+  shadow verification while JSON remains authoritative;
+- encrypted backup, protected staging recovery, identity/generation checks,
+  and non-publishing restore plans;
+- authenticated native-executor protocol, strict operation and target
+  allowlists, replay protection, local IPC contracts, writer-drain evidence,
+  and independent platform qualification gates; and
+- native host, key custody, scheduler, monitoring, recovery, and operational
+  readiness evidence structures.
+
+The source and architecture work through `3.7B-25A` is complete within its
+development scope. `3.7B-25B` is partially implemented: an isolated Rust
+Windows named-pipe helper candidate, PHP server-proof exchange, cross-language
+fixtures, and Windows qualification categories exist, but the helper has not
+been compiled and most host-maintenance handlers remain deliberately
+unsupported. `3.7B-26` is pending and is not authorized.
+
+The published foundation checkpoint is
+`df2d3f76726fb6199e46d63ac50e7736f8a6239f`. All later source, tests, and
+engineering records are preserved on local branch
+`feature/sqlite-internal-storage`. The stable product baseline is
+`e77cee356ee58125e8c04c9be1573e254b4f7bb1`.
+
+#### Remaining implementation and qualification
+
+- Install an approved Rust/MSVC toolchain, compile the Windows helper, generate
+  and review `Cargo.lock`, and run formatting, Clippy, Rust unit tests, and
+  cross-language protocol tests.
+- Complete native Windows server PID/token/SID, binary path, signed manifest,
+  and pipe-preemption verification from the PHP client boundary.
+- Bind operator approval and maintenance generation to authoritative durable
+  state in the helper.
+- Verify restrictive configuration, key, replay, and audit-directory DACLs.
+- Implement narrowly allowlisted IIS ingress control, FastCGI drainage,
+  CLI/Scheduled Task/background writer inventory, database/WAL/SHM handle
+  inspection, writer-absence checks, safe resume, and Windows service lifecycle.
+- Review dependencies and licenses; generate an SBOM; establish binary digest,
+  Authenticode signing, installation, update, rollback, and monitoring
+  procedures.
+- Execute authenticated qualification on authorized disposable native Windows
+  and native Linux hosts, including filesystem, concurrency, crash, recovery,
+  backup, and cleanup evidence.
+- Obtain key-custody, scheduler, monitoring, incident-response, recovery, and
+  operator-runbook approvals.
+- Perform a separately authorized controlled migration and activation only
+  after every native and operational release gate passes.
+
+#### Resumption instructions
+
+Resume from `feature/sqlite-internal-storage`, not from the restored stable
+`dev` branch. Before changing source, verify the foundation and preservation
+commits are ancestors, the worktree is clean, and production still reports
+`configuredMode=json`, `activeBackend=json`, and
+`sqliteActivationImplemented=false` without reading live secrets.
+
+The last WSL2 verification before suspension passed 104 registered PHP backend
+test files and 490 PHP syntax checks. Rust compilation, Windows
+cross-compilation, Windows-native compilation, and Windows-native execution
+were not performed. Required environments are an approved Windows x64 host
+with Rust 1.83.0/MSVC plus disposable IIS/FastCGI/NTFS resources, and an
+approved native Linux host with PHP-FPM/Nginx on ext4 or XFS.
+
+The recommended next engineering task is a bounded Windows helper build and
+source-correction cycle, followed by non-privileged protocol tests. Do not
+install a service or exercise IIS until the build, identity boundary, DACL,
+approval/generation, and operation-handler reviews are complete. Production
+activation requires `windows_sqlite_standalone`, `linux_sqlite_standalone`, and
+`operational_readiness` to pass independently; all remain BLOCKED.
 
 ## Upcoming
 

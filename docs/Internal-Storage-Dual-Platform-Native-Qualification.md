@@ -12,7 +12,7 @@ Run the secret-free local status report with:
 php scripts/internal-storage-dual-platform-qualification.php
 ```
 
-On the current WSL2 host it emits separate 15-category Windows and Linux matrices, both release gates, operational audits, and unchanged production invariants. WSL2 is never classified as native Linux.
+On the current WSL2 host it emits a 30-category Windows matrix (15 host plus 15 native-helper checks), a 15-category Linux matrix, both release gates, operational audits, and unchanged production invariants. WSL2 is never classified as native Linux.
 
 ## Native host prerequisites
 

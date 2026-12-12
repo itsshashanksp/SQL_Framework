@@ -6,7 +6,8 @@ require_once __DIR__ . '/PlatformReleaseGate.php';
 /** Evidence harness. It never invokes privileged host operations itself. */
 final class NativeQualificationHarness
 {
-    private const WINDOWS=['ntfs_acl','named_pipe_security','iis_pool_identity','fastcgi_concurrency','maintenance_admission','worker_drain','cli_exclusion','scheduled_task_exclusion','wal_shm_locking','file_handle_release','crash_recovery','disk_full','encrypted_backup','protected_restore','agent_interference'];
+    private const WINDOWS=['ntfs_acl','named_pipe_security','iis_pool_identity','fastcgi_concurrency','maintenance_admission','worker_drain','cli_exclusion','scheduled_task_exclusion','wal_shm_locking','file_handle_release','crash_recovery','disk_full','encrypted_backup','protected_restore','agent_interference',
+        'native_pipe_creation','native_restricted_dacl','native_remote_client_rejection','native_authorized_caller_identity','native_unauthorized_caller_rejection','native_server_identity_verification','native_impersonation_cleanup','native_frame_validation','native_request_authentication','native_replay_rejection','native_concurrent_requests','native_io_timeout_cancellation','native_process_handle_cleanup','native_iis_allowlisted_operations','native_writer_drain_integration'];
     private const LINUX=['native_filesystem','unix_socket_security','php_fpm_identity','nginx_ingress_exclusion','php_worker_concurrency','maintenance_admission','cli_exclusion','scheduler_exclusion','wal_shm_behavior','descriptor_release','crash_recovery','disk_full','encrypted_backup','protected_restore','restart_sequence'];
     public function requirements(string$platform):array{return$platform==='windows'?self::WINDOWS:($platform==='linux'?self::LINUX:throw new InternalStorageException('native_qualification_platform_invalid'));}
     public function plan(string $platform,string $environment,string $hostId,array $facts=[]):NativeQualificationReport

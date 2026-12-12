@@ -78,9 +78,11 @@ Production candidates are:
 - Linux: an `AF_UNIX` socket owned by the executor identity, with a dedicated
   group, restrictive mode and peer-credential verification.
 
-No named-pipe, Unix-socket server, Windows service or systemd unit is installed
-or enabled. The real IPC boundary and privileged executor remain BLOCKED and
-require independent security review.
+No native helper, Windows service or systemd unit is installed or enabled.
+Phase 25B adds an isolated Windows Rust source candidate and signed server-proof
+exchange, but the helper has not compiled or executed and privileged operations
+remain fail-closed. The real IPC boundary remains BLOCKED and requires
+independent security review.
 
 ## Windows executor integration
 
@@ -176,9 +178,11 @@ Signing keys never appear in reports or audit events.
 
 ## Native qualification runners
 
-The Phase 3.7B-20 Windows and Linux 15-category plan generators remain the
-platform runners. Phase 3.7B-21 adds independent gate evaluation and signed
-evidence validation; it does not turn plans into PASS.
+The Linux plan retains 15 categories. The Windows plan retains its 15 host
+categories and adds 15 helper-specific native categories for pipe creation,
+DACLs, remote rejection, identities, impersonation, framing, authentication,
+replay, concurrency, cancellation, cleanup, IIS allowlists and writer-drain
+integration. Evidence validation does not turn plans into PASS.
 
 Windows still requires an authorized disposable Windows Server with test-owned
 IIS/FastCGI/NTFS resources. Linux still requires an authorized native ext4/XFS

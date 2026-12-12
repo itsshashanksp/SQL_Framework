@@ -171,16 +171,37 @@ final class UnixDomainSocketExecutorAgent
  */
 final class WindowsNamedPipeNativeExecutorTransport implements NativeExecutorTransport
 {
-    public function __construct(private readonly string $pipeName)
+    public function __construct(
+        private readonly string $pipeName,
+        private readonly ?string $authenticationKey = null,
+        private readonly ?string $expectedServerSid = null,
+        private readonly ?string $expectedBinaryDigest = null
+    )
     {
         if (preg_match('/^GenericReporting-[A-Za-z0-9._-]{1,64}$/D', $pipeName) !== 1) {
             throw new InternalStorageException('native_executor_pipe_name_unsafe');
+        }
+        if ($authenticationKey !== null && strlen($authenticationKey) < 32) {
+            throw new InternalStorageException('native_executor_key_invalid');
+        }
+        if ($expectedServerSid !== null
+            && preg_match('/^S-1-(?:\d+-){1,14}\d+$/D', $expectedServerSid) !== 1) {
+            throw new InternalStorageException('native_executor_server_identity_invalid');
+        }
+        if ($expectedBinaryDigest !== null
+            && preg_match('/^[a-f0-9]{64}$/D', $expectedBinaryDigest) !== 1) {
+            throw new InternalStorageException('native_executor_server_identity_invalid');
         }
     }
 
     public function exchange(string $request, int $timeoutMilliseconds, int $maximumResponseBytes): string
     {
         if (PHP_OS_FAMILY !== 'Windows') throw new InternalStorageException('native_windows_named_pipe_unavailable');
+        if ($this->authenticationKey === null
+            || $this->expectedServerSid === null
+            || $this->expectedBinaryDigest === null) {
+            throw new InternalStorageException('native_executor_server_authentication_required');
+        }
         $path = '\\\\.\\pipe\\' . $this->pipeName;
         $deadline = microtime(true) + ($timeoutMilliseconds / 1000);
         do { $stream = @fopen($path, 'r+b'); if (is_resource($stream)) break; usleep(10000); }
@@ -188,8 +209,83 @@ final class WindowsNamedPipeNativeExecutorTransport implements NativeExecutorTra
         if (!is_resource($stream ?? null)) throw new InternalStorageException('native_executor_ipc_timeout');
         try {
             stream_set_timeout($stream, intdiv($timeoutMilliseconds, 1000), ($timeoutMilliseconds % 1000) * 1000);
+            $challenge = WindowsNativeExecutorServerAuthenticator::challenge(
+                $this->authenticationKey,
+                $this->expectedServerSid,
+                $this->expectedBinaryDigest
+            );
+            LocalIpcFrame::write($stream, $challenge, NativeExecutorProtocolEndpoint::MAXIMUM_FRAME_BYTES);
+            $proof = LocalIpcFrame::read($stream, NativeExecutorProtocolEndpoint::MAXIMUM_FRAME_BYTES);
+            WindowsNativeExecutorServerAuthenticator::verify(
+                $proof,
+                $challenge,
+                $this->authenticationKey,
+                $this->expectedServerSid,
+                $this->expectedBinaryDigest
+            );
             LocalIpcFrame::write($stream, $request, NativeExecutorProtocolEndpoint::MAXIMUM_FRAME_BYTES);
             return LocalIpcFrame::read($stream, $maximumResponseBytes);
         } finally { fclose($stream); }
+    }
+}
+
+/**
+ * Authenticates the expected helper before the operation frame is disclosed.
+ * The helper's signed proof is additionally bound to its Windows-observed SID,
+ * executable digest and the one-use client nonce. Native qualification must
+ * compare the claimed PID with GetNamedPipeServerProcessId independently.
+ */
+final class WindowsNativeExecutorServerAuthenticator
+{
+    public const TYPE_CHALLENGE = 'server_identity_challenge';
+    public const TYPE_PROOF = 'server_identity_proof';
+
+    public static function challenge(string $key, string $sid, string $digest, ?string $nonce = null): string
+    {
+        $values = [
+            'binaryDigest'=>$digest,
+            'nonce'=>$nonce ?? bin2hex(random_bytes(32)),
+            'protocolVersion'=>NativeExecutorProtocolEndpoint::VERSION,
+            'serverSid'=>$sid,
+            'type'=>self::TYPE_CHALLENGE,
+        ];
+        $values['signature'] = hash_hmac('sha256', AuthorityRecord::canonicalJson($values), $key);
+        return json_encode($values, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    public static function verify(
+        string $proofFrame,
+        string $challengeFrame,
+        string $key,
+        string $expectedSid,
+        string $expectedDigest
+    ): void {
+        try {
+            $challenge = json_decode($challengeFrame, true, 16, JSON_THROW_ON_ERROR);
+            $proof = json_decode($proofFrame, true, 16, JSON_THROW_ON_ERROR);
+        } catch (Throwable $exception) {
+            throw new InternalStorageException('native_executor_server_authentication_failed', $exception);
+        }
+        $fields = ['binaryDigest','nonce','processId','protocolVersion','serverSid','signature','type'];
+        $keys = is_array($proof) ? array_keys($proof) : [];
+        sort($keys);sort($fields);
+        if ($keys !== $fields
+            || ($proof['type'] ?? null) !== self::TYPE_PROOF
+            || ($proof['protocolVersion'] ?? null) !== NativeExecutorProtocolEndpoint::VERSION
+            || !is_array($challenge)
+            || !is_string($challenge['nonce'] ?? null)
+            || !hash_equals($challenge['nonce'], (string)($proof['nonce'] ?? ''))
+            || !hash_equals($expectedSid, (string)($proof['serverSid'] ?? ''))
+            || !hash_equals($expectedDigest, (string)($proof['binaryDigest'] ?? ''))
+            || !is_int($proof['processId'] ?? null)
+            || $proof['processId'] < 1) {
+            throw new InternalStorageException('native_executor_server_identity_mismatch');
+        }
+        $signature = $proof['signature'] ?? null;
+        unset($proof['signature']);
+        $expected = hash_hmac('sha256', AuthorityRecord::canonicalJson($proof), $key);
+        if (!is_string($signature) || !hash_equals($expected, $signature)) {
+            throw new InternalStorageException('native_executor_server_authentication_failed');
+        }
     }
 }
