@@ -184,7 +184,7 @@ a failure), `degraded` (`backup_failed`, `backup_overdue`), and `unhealthy`
 status or readiness, never creates storage, backups, or keys, and never returns
 paths or key material. See [Monitoring and Health](Monitoring-and-Health.md).
 For the IIS identity, NTFS permissions, and Task Scheduler notes, see
-[Windows Server IIS deployment](Windows-IIS-Deployment.md#21-backups-and-restore).
+[Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md#721-backups-and-restore).
 
 ## Audit events
 

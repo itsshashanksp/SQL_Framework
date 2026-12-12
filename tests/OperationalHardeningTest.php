@@ -5,7 +5,7 @@ require_once __DIR__ . '/../app/Deployment/ProductionValidator.php';
 
 /*
  * Regression coverage for the v2.1.5 security architecture and operational
- * hardening findings (docs/security/Security-Verification.md).
+ * hardening findings (docs/assurance/Security-Verification.md).
  *
  * SAOH-01: runtime state must live outside the code tree so the PHP worker never
  *          needs write access to Backend/config, which holds executable PHP
@@ -145,8 +145,8 @@ try {
 
     // SAOH-01 / SAOH-02: production guidance keeps Backend/config and the
     // development runtimes read-only and moves runtime state out of the code tree.
-    $iis = (string)file_get_contents($root . '/docs/Windows-IIS-Deployment.md');
-    $hosting = (string)file_get_contents($root . '/docs/Production-Security-and-Deployment.md');
+    $iis = (string)file_get_contents($root . '/docs/sop/SOP-001-Windows-IIS-Deployment.md');
+    $hosting = (string)file_get_contents($root . '/docs/Deployment-and-Operations.md');
     preg_match('/foreach \(\$path in @\((.*?)\)\) \{/s', $iis, $writable);
     hardeningAssert(isset($writable[1]) && str_contains($writable[1], '"$root\\state\\config"')
         && !str_contains($writable[1], 'Backend\\config"'), 'The IIS guide grants the pool Modify on Backend\\config.');

@@ -11,10 +11,10 @@ require_once __DIR__ . '/../app/Services/ApiKeyService.php';
 
 /*
  * HTTP coverage for the v2.1.3 authorization and API security test plan
- * (64 tests; recorded in docs/security/Security-Verification.md). Each block
+ * (64 tests; recorded in docs/assurance/Security-Verification.md). Each block
  * is labelled with the plan IDs it implements; plan items covered at the
  * enforcement layer live in other suites. The boundaries under test are
- * described in docs/security/Security-Model.md.
+ * described in docs/Security-Architecture.md.
  *
  * The database is left unavailable (the runtime default), so a data request
  * that passes authentication, CSRF, and authorization ends at

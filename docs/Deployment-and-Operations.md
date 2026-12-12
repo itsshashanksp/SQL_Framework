@@ -1,10 +1,10 @@
-# Production security and deployment
+# Deployment and operations
 
 This is the production hosting reference for both supported deployment models:
 Windows with IIS and PHP FastCGI, and Linux with Nginx and PHP-FPM. The complete
-step-by-step Windows procedure is [Windows Server IIS deployment](Windows-IIS-Deployment.md);
+step-by-step Windows procedure is [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md);
 the security model behind these requirements is
-[Security model](security/Security-Model.md).
+[Security model](Security-Architecture.md).
 
 Production uses a web-server and FastCGI worker model. IIS or Nginx terminates HTTPS, redirects production HTTP to HTTPS, and is authoritative for HSTS and browser security headers. Certificates, private keys, hostnames, and trust policy remain deployment-owned values and are not stored in the repository.
 
@@ -27,7 +27,7 @@ Production web-server services are started, stopped, monitored, and restarted by
 
 ## Application boundaries and routes
 
-Keep the applications as separate web-server sites, applications, or listeners. On Windows the documented layout is one HTTPS site whose root is the built frontend with `/api`, `/admin`, and `/sqlparser` IIS applications ([Windows Server IIS deployment](Windows-IIS-Deployment.md)); separate loopback sites for Admin and the parser, as in the Nginx example, are equally supported:
+Keep the applications as separate web-server sites, applications, or listeners. On Windows the documented layout is one HTTPS site whose root is the built frontend with `/api`, `/admin`, and `/sqlparser` IIS applications ([Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md)); separate loopback sites for Admin and the parser, as in the Nginx example, are equally supported:
 
 | Boundary | Production route | PHP entry point | Static files |
 | --- | --- | --- | --- |
@@ -127,7 +127,7 @@ The complete installation procedure (IIS role services, URL Rewrite, PHP NTS
 x64, `php.ini`, ODBC driver, application pool, NTFS permissions, FastCGI
 registrations, site and applications, `web.config` files, HTTPS, firewall, SQL
 Server permissions, first-run Admin setup, verification, updates, and rollback)
-is [Windows Server IIS deployment](Windows-IIS-Deployment.md). The principles it
+is [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md). The principles it
 implements are:
 
 - Use a supported 64-bit **Non-Thread-Safe** PHP runtime with its Visual C++
@@ -295,7 +295,7 @@ Backup scope, signing and key custody, and restore are in
 [Backup and recovery](Backup-and-Recovery.md); keep backup bundles outside all
 document roots and the repository. Liveness, readiness, and detailed health are
 in [Monitoring and health](Monitoring-and-Health.md). The error envelope and
-failure handling are in [Errors and validation](Errors-and-Validation.md).
+failure handling are in [Errors and validation](api/Errors-and-Validation.md).
 
 ## Deployment verification
 
@@ -329,7 +329,7 @@ failure handling are in [Errors and validation](Errors-and-Validation.md).
 - **Local CSRF mismatch:** use the same hostname form for the browser and API. `localhost` and `127.0.0.1` are different cookie hosts even when they resolve to the same machine.
 - **Wrong/expired certificate:** verify the active IIS binding or Nginx chain/key placeholders, SANs, renewal job, service read permissions, and successful reload.
 
-Live IIS/FastCGI, Schannel, Nginx/PHP-FPM, certificates, private-key permissions, renewal, client trust, DNS, firewall, and protocol negotiation must be verified on target hosts. Repository tests validate template structure, redirect guards, header policies, application fallbacks, and sensitive-path intent but cannot prove a live TLS deployment. Review the accepted risks in [Security model](security/Security-Model.md#accepted-risks-and-deployment-responsibilities), especially resource-level rather than per-column read authorization and single-host state, before production use.
+Live IIS/FastCGI, Schannel, Nginx/PHP-FPM, certificates, private-key permissions, renewal, client trust, DNS, firewall, and protocol negotiation must be verified on target hosts. Repository tests validate template structure, redirect guards, header policies, application fallbacks, and sensitive-path intent but cannot prove a live TLS deployment. Review the accepted risks in [Security model](Security-Architecture.md#accepted-risks-and-deployment-responsibilities), especially resource-level rather than per-column read authorization and single-host state, before production use.
 
 ## Operator checklists
 

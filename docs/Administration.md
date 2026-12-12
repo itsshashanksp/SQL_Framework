@@ -1,4 +1,4 @@
-# Admin Console
+# Administration
 
 The Admin Console is the backend's administration application: first-run setup,
 database configuration, users, roles, API keys, security and runtime settings,
@@ -21,7 +21,7 @@ System Health, availability controls, and application backups. It is served by
   remains usable when the API, SQL Parser, or database access is disabled.
 
 The full security boundary is in
-[Security model](security/Security-Model.md#request-surfaces).
+[Security model](Security-Architecture.md#request-surfaces).
 
 The console derives its mount path from `SCRIPT_NAME`, so it works at a site
 root, as an IIS application such as `/admin`, or under the Nginx example's

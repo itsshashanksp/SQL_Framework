@@ -55,7 +55,7 @@ plans first.
 The framework accepts a single read-only SELECT/CTE statement. Runtime values use
 validated prepared filters, never text substitution. Output/source/HAVING filter
 placement, sorting, paging, database selection, cross-database placeholders, and
-resource naming are defined in [SQL Resource authoring](SQL-Resource-Authoring.md).
+resource naming are defined in [SQL Resource authoring](guides/SQL-Resource-Authoring.md).
 
 Run `php tests/ExampleLibraryTest.php` to parse every API JSON fixture, analyze
 every SQL example, and prove examples remain outside live discovery. This is

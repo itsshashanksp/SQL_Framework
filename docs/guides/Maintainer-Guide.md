@@ -1,8 +1,8 @@
-# AI development guide
+# Maintainer guide
 
-This guide is for maintainers and coding agents changing this repository. It
+This guide is for engineers maintaining this repository. It
 describes repository-specific boundaries; the public contract remains defined by
-[API.md](API.md) and [JSON Request Reference](JSON-Request-Reference.md).
+[API.md](../api/HTTP-API.md) and [JSON Request Reference](../api/JSON-Request-Reference.md).
 
 ## Read before changing code
 
@@ -51,12 +51,16 @@ method/content type/CORS/body checks
   -> AuthenticationMiddleware
   -> ApiRateLimitMiddleware
   -> FrontendUserAuthorizationMiddleware
+  -> ChartConfigurationAuthorizationMiddleware
   -> CsrfProtectionMiddleware
   -> (setup.*, auth.*, auth.frontendUsers.* dispatch here)
   -> AuthorizationMiddleware
+  -> AccessScopeGate::beforeAvailability
   -> DatabaseAvailabilityMiddleware
   -> QueryRequestValidator
   -> QueryRequestNormalizer
+  -> DatabaseQueryPlanner
+  -> AccessScopeGate::afterPlanning
   -> controller -> service -> repository -> builder -> QueryEngine
   -> Response or ExceptionHandler
 ```
@@ -121,7 +125,7 @@ logs, backups without explicit protected handling, fixtures, or commits.
 - Managed `gsk_` secrets are revealed once and stored only as hashes.
 - Request fields never grant roles, frontend access, or permissions. Resolve the
   current server-side principal.
-- Authorization is role permission plus [access scopes](Access-Scopes.md),
+- Authorization is role permission plus [access scopes](../Access-Scopes.md),
   identical for every authentication method. Enforce new data paths through the
   shared scope checks (AccessScopeGate and the scoped metadata lookups); never
   rely on the frontend. The database login's permissions remain a second
@@ -182,7 +186,7 @@ Name them after behavior, not roadmap phases. Reuse fakes that avoid constructor
 opening ODBC connections. Worker scripts support deterministic concurrency tests
 and are not standalone suites.
 
-Run at minimum (details in [Testing](Testing.md)):
+Run at minimum (details in [Testing](../Testing.md)):
 
 ```bash
 php tests/run.php
@@ -216,15 +220,15 @@ pre-existing user changes.
 - deleting dynamically discovered SQL or generated-state templates based only on
   missing static filename references.
 
-Use [Security model](security/Security-Model.md), [Production security and
-deployment](Production-Security-and-Deployment.md), and [Limitations](Limitations.md)
+Use [Security model](../Security-Architecture.md), [Production security and
+deployment](../Deployment-and-Operations.md), and [Limitations](../Limitations.md)
 to keep trust boundaries and residual risks explicit. Record new security
-findings in [Security verification](security/Security-Verification.md).
+findings in [Security verification](../assurance/Security-Verification.md).
 
 ## Documentation rules
 
 - Reference documents describe current behavior only. Planned work goes in
-  [Roadmap](Roadmap.md); released changes go in `CHANGELOG.md` (under
+  [Roadmap](../Roadmap.md); released changes go in `CHANGELOG.md` (under
   `[Unreleased]` until a release is tagged).
 - Each topic has one authoritative document; link to it instead of repeating it.
 - Verify every technical claim against the code before documenting it.

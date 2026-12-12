@@ -1,4 +1,55 @@
-# Windows Server IIS deployment
+# SOP-001 — Windows IIS deployment
+
+## Document control
+
+| Field | Value |
+|---|---|
+| SOP identifier | SOP-001 |
+| Revision | 1.0-draft |
+| Document status | Draft — pending organizational approval |
+| Responsible role | Windows deployment administrator |
+| Approval status | Pending approval |
+| Effective date | Not assigned |
+| Review requirements | Review before each supported PHP, IIS, ODBC, or Framework release change |
+
+## 1. Purpose
+
+Provide the repeatable procedure for deploying Framework to one Windows IIS
+host without claiming that any particular target host has been qualified.
+
+## 2. Scope
+
+This SOP covers IIS, FastCGI, PHP, ODBC, application boundaries, runtime
+permissions, TLS, initial setup, validation, and rollback. SQL Server business
+data backup remains a DBA responsibility.
+
+## 3. Responsibilities
+
+The Windows deployment administrator owns IIS and filesystem work. A database
+administrator owns SQL Server logins, grants, and data protection. A security
+operator supplies approved certificates, origins, keys, and host policy.
+
+## 4. Prerequisites
+
+An approved release artifact, Windows administrative access, PHP 8.2 or newer,
+IIS prerequisites, Microsoft ODBC Driver, certificate material, protected
+runtime paths, SQL Server connection facts, and a rollback copy are required.
+
+## 5. Required permissions
+
+Use an elevated deployment account for host changes. Grant the IIS worker only
+the documented read/execute and narrowly scoped runtime write permissions.
+
+## 6. Safety considerations
+
+Never place secrets in commands, tickets, source, or web roots. Back up current
+application configuration and arrange SQL Server backup separately. Do not use
+the development PHP runtime as the IIS FastCGI runtime.
+
+## 7. Execution procedure
+
+Follow the complete procedure and checklist below, replacing every placeholder
+with an organizationally approved value.
 
 This is the step-by-step procedure for installing Framework
 on a fresh Windows Server with IIS, PHP FastCGI, the Microsoft ODBC Driver for
@@ -7,49 +58,49 @@ links to remain authoritative for the underlying behavior:
 
 | Topic | Reference |
 |---|---|
-| Development launchers | [Local development](Local-Development.md) |
-| Production security principles, headers, sessions, CORS, secrets | [Production Security and Deployment](Production-Security-and-Deployment.md) |
-| Database registry, encryption, key rotation | [Database Configuration](Database-Configuration.md) |
-| Upgrading a V2 installation | [Upgrading to V3](Upgrading-to-V3.md) |
-| Admin Console pages and availability controls | [Admin Console](Admin-Console.md) |
-| Liveness, readiness, System Health | [Monitoring and Health](Monitoring-and-Health.md) |
-| Application backups and restore | [Backup and Recovery](Backup-and-Recovery.md) |
-| Operational and audit logs | [Logging](Logging.md) |
-| Security model and accepted risks | [Security model](security/Security-Model.md) |
+| Development launchers | [Local development](../guides/Local-Development.md) |
+| Production security principles, headers, sessions, CORS, secrets | [Production Security and Deployment](../Deployment-and-Operations.md) |
+| Database registry, encryption, key rotation | [Database Configuration](../Database-Integration.md) |
+| Upgrading a V2 installation | [Upgrading to V3](../upgrades/Upgrading-to-V3.md) |
+| Admin Console pages and availability controls | [Admin Console](../Administration.md) |
+| Liveness, readiness, System Health | [Monitoring and Health](../Monitoring-and-Health.md) |
+| Application backups and restore | [Backup and Recovery](../Backup-and-Recovery.md) |
+| Operational and audit logs | [Logging](../Logging.md) |
+| Security model and accepted risks | [Security model](../Security-Architecture.md) |
 
 Values written like `reports.example.internal`, `C:\GenericReporting`,
 `ApplicationDb`, or `<SECRET>` are examples or placeholders. Replace them
 consistently with your own values. Never paste a real password or key into a
 document, ticket, script file, or command line.
 
-## Contents
+### 7.0. Procedure contents
 
-1. [Target architecture](#1-target-architecture)
-2. [Prerequisites and planning](#2-prerequisites-and-planning)
-3. [Install IIS](#3-install-iis)
-4. [Install the IIS URL Rewrite module](#4-install-the-iis-url-rewrite-module)
-5. [Install PHP](#5-install-php)
-6. [Configure php.ini](#6-configure-phpini)
-7. [Install the Microsoft ODBC Driver for SQL Server](#7-install-the-microsoft-odbc-driver-for-sql-server)
-8. [Deploy the project files](#8-deploy-the-project-files)
-9. [Create the application pool](#9-create-the-application-pool)
-10. [Set NTFS permissions](#10-set-ntfs-permissions)
-11. [Configure FastCGI and environment variables](#11-configure-fastcgi-and-environment-variables)
-12. [Create the IIS site and applications](#12-create-the-iis-site-and-applications)
-13. [Install web.config files](#13-install-webconfig-files)
-14. [Configure HTTPS](#14-configure-https)
-15. [Configure Windows Firewall](#15-configure-windows-firewall)
-16. [Prepare SQL Server](#16-prepare-sql-server)
-17. [First Admin Console setup](#17-first-admin-console-setup)
-18. [Configure the database connection](#18-configure-the-database-connection)
-19. [Verify the deployment](#19-verify-the-deployment)
-20. [Logging](#20-logging)
-21. [Backups and restore](#21-backups-and-restore)
-22. [Updates, OPcache, and rollback](#22-updates-opcache-and-rollback)
-23. [Troubleshooting](#23-troubleshooting)
-24. [Final production checklist](#24-final-production-checklist)
+1. [Target architecture](#71-target-architecture)
+2. [Prerequisites and planning](#72-prerequisites-and-planning)
+3. [Install IIS](#73-install-iis)
+4. [Install the IIS URL Rewrite module](#74-install-the-iis-url-rewrite-module)
+5. [Install PHP](#75-install-php)
+6. [Configure php.ini](#76-configure-phpini)
+7. [Install the Microsoft ODBC Driver for SQL Server](#77-install-the-microsoft-odbc-driver-for-sql-server)
+8. [Deploy the project files](#78-deploy-the-project-files)
+9. [Create the application pool](#79-create-the-application-pool)
+10. [Set NTFS permissions](#710-set-ntfs-permissions)
+11. [Configure FastCGI and environment variables](#711-configure-fastcgi-and-environment-variables)
+12. [Create the IIS site and applications](#712-create-the-iis-site-and-applications)
+13. [Install web.config files](#713-install-webconfig-files)
+14. [Configure HTTPS](#714-configure-https)
+15. [Configure Windows Firewall](#715-configure-windows-firewall)
+16. [Prepare SQL Server](#716-prepare-sql-server)
+17. [First Admin Console setup](#717-first-admin-console-setup)
+18. [Configure the database connection](#718-configure-the-database-connection)
+19. [Verify the deployment](#719-verify-the-deployment)
+20. [Logging](#720-logging)
+21. [Backups and restore](#721-backups-and-restore)
+22. [Updates, OPcache, and rollback](#722-updates-opcache-and-rollback)
+23. [Troubleshooting](#723-troubleshooting)
+24. [Final production checklist](#724-final-production-checklist)
 
-## 1. Target architecture
+### 7.1. Target architecture
 
 One IIS site serves everything over HTTPS. The built reporting frontend is the
 site root, and the three backend boundaries are separate IIS applications:
@@ -78,16 +129,16 @@ returns a safe `503 SERVICE_UNAVAILABLE` while Admin and health routes stay
 reachable. Database Connect/Disconnect is likewise an application gate: it never
 starts or stops SQL Server, and there is no connection pool. Every API request
 opens and closes its own ODBC connection. See
-[Admin Console](Admin-Console.md).
+[Admin Console](../Administration.md).
 
 A separate loopback-only site for Admin or the SQL Parser (as described in
-[Production Security and Deployment](Production-Security-and-Deployment.md)) is
+[Production Security and Deployment](../Deployment-and-Operations.md)) is
 also supported; the templates work unchanged at either a site root or an
 application path.
 
-## 2. Prerequisites and planning
+### 7.2. Prerequisites and planning
 
-### 2.1 Server and access
+#### 7.2.1. Server and access
 
 - Windows Server 2019, 2022, or 2025 (x64), fully patched.
 - A local Administrator account. Run every command below from an **elevated**
@@ -103,7 +154,7 @@ Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumb
 
 `OsArchitecture` must be `64-bit`.
 
-### 2.2 Names, DNS, and ports
+#### 7.2.2. Names, DNS, and ports
 
 Decide before you start:
 
@@ -132,17 +183,17 @@ Ports:
 | 80/TCP | Inbound to web server | Optional HTTP → HTTPS redirect only |
 | 1433/TCP (or your instance port) | Web server → SQL Server | SQL Server connections |
 
-### 2.3 SQL Server prerequisites
+#### 7.2.3. SQL Server prerequisites
 
 - A reachable SQL Server instance and an existing application database.
 - Either **Windows authentication** for the IIS application-pool identity, or
-  **SQL Server authentication** (Mixed Mode) with a dedicated login. Section 16
+  **SQL Server authentication** (Mixed Mode) with a dedicated login. Section 7.16
   creates the login and permissions.
 - TCP/IP enabled on the instance (SQL Server Configuration Manager → **SQL
   Server Network Configuration** → **Protocols for <instance>** → **TCP/IP** =
   Enabled), and its firewall allowing the web server.
 
-### 2.4 Build the frontend
+#### 7.2.4. Build the frontend
 
 The site root serves the built frontend from the separate Dashboard repository.
 Build it on a workstation or build
@@ -156,12 +207,12 @@ npm run build
 Remove-Item Env:\VITE_API_URL
 ```
 
-Copy the resulting `dist` folder to the server in section 8. `VITE_*` values are
+Copy the resulting `dist` folder to the server in section 7.8. `VITE_*` values are
 public; never put secrets in them.
 
-## 3. Install IIS
+### 7.3. Install IIS
 
-### 3.1 Server Manager (GUI)
+#### 7.3.1. Server Manager (GUI)
 
 1. Open **Server Manager** → **Manage** → **Add Roles and Features**.
 2. **Installation Type**: *Role-based or feature-based installation* → **Next**.
@@ -180,7 +231,7 @@ public; never put secrets in them.
 Do **not** install ASP.NET, WebDAV, or Directory Browsing; the application does
 not use them.
 
-### 3.2 PowerShell equivalent
+#### 7.3.2. PowerShell equivalent
 
 ```powershell
 Install-WindowsFeature -Name Web-Server, Web-Default-Doc, Web-Static-Content, Web-Http-Errors, `
@@ -188,7 +239,7 @@ Install-WindowsFeature -Name Web-Server, Web-Default-Doc, Web-Static-Content, We
     Web-Mgmt-Console, Web-Scripting-Tools
 ```
 
-### 3.3 Verify IIS
+#### 7.3.3. Verify IIS
 
 ```powershell
 Get-WindowsFeature Web-Server, Web-CGI, Web-IP-Security, Web-Filtering | Format-Table Name, InstallState
@@ -198,7 +249,7 @@ Get-Service W3SVC, WAS | Format-Table Name, Status
 All features must show `Installed` and both services `Running`. Browse to
 `http://localhost/` on the server; the IIS welcome page confirms IIS works.
 
-### 3.4 Unlock the configuration sections the templates use
+#### 7.3.4. Unlock the configuration sections the templates use
 
 The repository `web.config` templates declare their own FastCGI handler and
 (for Admin) loopback IP restrictions. IIS locks both sections at server level
@@ -210,7 +261,7 @@ be used at this path"). Delegate them once:
 & "$env:windir\System32\inetsrv\appcmd.exe" unlock config -section:system.webServer/security/ipSecurity
 ```
 
-### 3.5 Stop the Default Web Site
+#### 7.3.5. Stop the Default Web Site
 
 The new site uses port 443 (and optionally 80). Stop the sample site so it does
 not answer or conflict:
@@ -220,7 +271,7 @@ not answer or conflict:
 & "$env:windir\System32\inetsrv\appcmd.exe" set site /site.name:"Default Web Site" /serverAutoStart:false
 ```
 
-## 4. Install the IIS URL Rewrite module
+### 7.4. Install the IIS URL Rewrite module
 
 All templates use IIS URL Rewrite rules (entry-point allowlists, health routing,
 SPA fallback). URL Rewrite is a free Microsoft add-on, not a Windows feature.
@@ -237,9 +288,9 @@ Verify:
 & "$env:windir\System32\inetsrv\appcmd.exe" list modules | Select-String RewriteModule
 ```
 
-## 5. Install PHP
+### 7.5. Install PHP
 
-### 5.1 Choose the build
+#### 7.5.1. Choose the build
 
 | Requirement | Value |
 |---|---|
@@ -252,7 +303,7 @@ The repository's `runtime\windows\php` folder is the *development* runtime used
 by `start-windows.bat` (a Thread Safe build). Do not point IIS at it; install a
 separate NTS PHP for production.
 
-### 5.2 Install the Visual C++ runtime
+#### 7.5.2. Install the Visual C++ runtime
 
 PHP for Windows needs the Microsoft Visual C++ Redistributable that matches its
 compiler (shown as `VS16` or `VS17` on the download page). The current
@@ -261,7 +312,7 @@ compiler (shown as `VS16` or `VS17` on the download page). The current
 1. Download it from <https://aka.ms/vs/17/release/vc_redist.x64.exe>.
 2. Run it and finish the installation. Reboot if prompted.
 
-### 5.3 Download and extract PHP
+#### 7.5.3. Download and extract PHP
 
 1. Open <https://windows.php.net/download/>.
 2. Under the PHP version you selected, find **VS17 x64 Non Thread Safe** (or
@@ -281,9 +332,9 @@ compiler (shown as `VS16` or `VS17` on the download page). The current
 
    Afterwards `C:\PHP\php.exe`, `C:\PHP\php-cgi.exe`, and `C:\PHP\ext\` must exist.
    The templates reference `C:\PHP\php-cgi.exe`; if you choose another folder,
-   change it consistently everywhere in sections 6, 11, and 13.
+   change it consistently everywhere in sections 7.6, 7.11, and 7.13.
 
-### 5.4 Verify the binaries
+#### 7.5.4. Verify the binaries
 
 ```powershell
 C:\PHP\php.exe -v
@@ -293,9 +344,9 @@ C:\PHP\php-cgi.exe -v
 Both must print the same version and `(NTS)`. A missing-DLL dialog or no output
 means the Visual C++ runtime from 5.2 is missing.
 
-## 6. Configure php.ini
+### 7.6. Configure php.ini
 
-### 6.1 Create php.ini
+#### 7.6.1. Create php.ini
 
 ```powershell
 Copy-Item C:\PHP\php.ini-production C:\PHP\php.ini
@@ -303,7 +354,7 @@ New-Item -ItemType Directory -Path C:\GenericReporting\sessions, C:\GenericRepor
 notepad C:\PHP\php.ini
 ```
 
-### 6.2 Enable the required extensions
+#### 7.6.2. Enable the required extensions
 
 In `C:\PHP\php.ini`, set `extension_dir` and enable these lines (remove the
 leading `;` where present):
@@ -326,12 +377,12 @@ extension=mbstring
 OPcache: on PHP **8.2–8.4** also add `zend_extension=opcache`. On PHP **8.5+**
 OPcache is built in, so do not add that line.
 
-### 6.3 Merge the production settings
+#### 7.6.3. Merge the production settings
 
 Append the repository's production settings from
 `deployment\php-production-security.ini` to the end of `C:\PHP\php.ini` (later
 values override earlier ones). If the project is not on the server yet, copy it
-first (section 8.2). Then add the host-specific paths below them:
+first (section 7.8.2). Then add the host-specific paths below them:
 
 ```powershell
 Add-Content -Path C:\PHP\php.ini -Value "`r`n; --- Framework production settings ---"
@@ -347,11 +398,11 @@ error_log = "C:\GenericReporting\php-logs\php-errors.log"
 The merged file disables displayed errors and uploads, enables error logging,
 secure session cookies, OPcache with `opcache.validate_timestamps = 0`, UTC, and
 bounded execution/memory limits. Keep `session.save_path` outside every web
-root; see [Session storage and lifetime](Production-Security-and-Deployment.md#session-storage-and-lifetime).
+root; see [Session storage and lifetime](../Deployment-and-Operations.md#session-storage-and-lifetime).
 Leave `fastcgi.impersonate` unset (default `0`) so PHP runs as the application
-pool identity that section 10 grants file access to.
+pool identity that section 7.10 grants file access to.
 
-### 6.4 Verify PHP
+#### 7.6.4. Verify PHP
 
 Check the FastCGI binary with the production INI, not only `php.exe`:
 
@@ -363,7 +414,7 @@ C:\PHP\php-cgi.exe -c C:\PHP\php.ini -i | Select-String 'display_errors|log_erro
 The module list must include `odbc`, `openssl`, `session`, `json`, and
 `Zend OPcache`. `display_errors` must be `Off`.
 
-## 7. Install the Microsoft ODBC Driver for SQL Server
+### 7.7. Install the Microsoft ODBC Driver for SQL Server
 
 1. Download **Microsoft ODBC Driver 18 for SQL Server (x64)** from
    <https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server>.
@@ -379,11 +430,11 @@ Get-OdbcDriver -Platform 64-bit | Where-Object Name -like '*SQL Server*' | Forma
 setting can stay `auto`, which tries supported drivers newest-first; you may
 instead select the exact driver name in the Admin Console to avoid probing
 older driver names. Driver 18 encrypts connections by default, so the SQL
-Server certificate must be trusted by this server (see section 16.4).
+Server certificate must be trusted by this server (see section 7.16.4).
 
-## 8. Deploy the project files
+### 7.8. Deploy the project files
 
-### 8.1 Directory structure
+#### 7.8.1. Directory structure
 
 ```text
 C:\GenericReporting\
@@ -402,21 +453,21 @@ settings, availability state, and their lock files) lives in `state\config`,
 outside the code tree. `Backend\config` then holds only the shipped PHP files,
 including the query-source, routine, write-resource, and SQL Resource
 allowlists, and stays read-only for the application pool. Every FastCGI
-registration (section 11.2) and every command-line script in this guide must use
+registration (section 7.11.2) and every command-line script in this guide must use
 the same `GENERIC_RUNTIME_CONFIG_DIR`.
 
-### 8.2 Copy the files
+#### 7.8.2. Copy the files
 
 1. Copy the Backend repository (a release archive or `git clone` of the `dev`
    or release branch) to `C:\GenericReporting\Backend`.
-2. Copy the frontend `dist` folder from section 2.4 to
+2. Copy the frontend `dist` folder from section 7.2.4 to
    `C:\GenericReporting\Frontend\Generic-Reporting-Framework\dist`.
 
 Do not copy a development machine's `config\*.json`, `database\config\databases.json` (or `database.json`),
 `runtime\secrets\`, `logs\`, `backups\`, or `storage\`. They are ignored by Git
 for that reason and are created fresh on the server.
 
-### 8.3 Bootstrap runtime configuration
+#### 7.8.3. Bootstrap runtime configuration
 
 Create the secret-free runtime configuration files (`config\admin.json`,
 `auth.json`, and so on) once:
@@ -432,9 +483,9 @@ they use the same directory as the IIS workers.
 
 Expected output: `READY created=...`. Running it again never overwrites existing
 values. Database availability starts **disconnected** until you connect it in
-section 18.
+section 7.18.
 
-### 8.4 Validate the templates
+#### 7.8.4. Validate the templates
 
 ```powershell
 C:\PHP\php.exe C:\GenericReporting\Backend\scripts\validate-production.php
@@ -443,9 +494,9 @@ C:\PHP\php.exe C:\GenericReporting\Backend\scripts\validate-production.php
 The JSON report must show `"templates": "VALIDATED"`. It never changes
 configuration or connects to SQL Server.
 
-## 9. Create the application pool
+### 7.9. Create the application pool
 
-### 9.1 IIS Manager (GUI)
+#### 7.9.1. IIS Manager (GUI)
 
 1. Open **IIS Manager** (`inetmgr`).
 2. In **Connections**, expand the server → right-click **Application Pools** →
@@ -459,7 +510,7 @@ configuration or connects to SQL Server.
    - **Recycling** → **Regular Time Interval (minutes)**: keep the default or set
      an off-hours schedule under **Specific Times** according to your policy.
 
-### 9.2 PowerShell equivalent
+#### 7.9.2. PowerShell equivalent
 
 ```powershell
 $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
@@ -468,10 +519,10 @@ $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
 ```
 
 `ApplicationPoolIdentity` is a virtual account named
-`IIS APPPOOL\GenericSQLAPI`. Section 10 grants it file access, and section 16
+`IIS APPPOOL\GenericSQLAPI`. Section 7.10 grants it file access, and section 7.16
 can grant it SQL Server access.
 
-## 10. Set NTFS permissions
+### 7.10. Set NTFS permissions
 
 The pool identity needs **read/execute** on the code and **modify** only where
 the application writes state. Remove broad inherited access from the install root.
@@ -539,15 +590,15 @@ and SQL Resource allowlists or `constants.php`.
    `application-runtime-state.json` from `Backend\config` into it. Delete the
    `*.lock` files left in `Backend\config`.
 4. Set `GENERIC_RUNTIME_CONFIG_DIR` on all three FastCGI registrations
-   (section 11.2).
+   (section 7.11.2).
 5. Re-run the commands above, which also remove the pool's Modify grant from
    `Backend\config`.
 6. Recycle the application pool, confirm `/health/ready`, and
    **Enable** the API.
 
-## 11. Configure FastCGI and environment variables
+### 7.11. Configure FastCGI and environment variables
 
-### 11.1 Why per-boundary FastCGI applications
+#### 7.11.1. Why per-boundary FastCGI applications
 
 Each `web.config` template sends PHP requests to a **dedicated** FastCGI
 registration distinguished by its arguments:
@@ -568,7 +619,7 @@ explicitly for every boundary instead of being inherited.
 > the variables on the FastCGI registrations below (stored in
 > `applicationHost.config`), then recycle the application pool.
 
-### 11.2 Register the three FastCGI applications
+#### 7.11.2. Register the three FastCGI applications
 
 ```powershell
 $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
@@ -586,15 +637,15 @@ foreach ($boundary in 'api', 'admin', 'sqlparser') {
 |---|:---:|:---:|:---:|---|
 | `PHPRC=C:\PHP` | ✔ | ✔ | ✔ | Use `C:\PHP\php.ini` |
 | `GENERIC_APP_ENV=production` | ✔ | ✔ | ✔ | Production mode (secure cookies, application availability controls, no local process management) |
-| `GENERIC_RUNTIME_CONFIG_DIR=C:\GenericReporting\state\config` | ✔ | ✔ | ✔ | Runtime configuration outside the read-only code tree (section 8.1); the parser reads its availability state there |
+| `GENERIC_RUNTIME_CONFIG_DIR=C:\GenericReporting\state\config` | ✔ | ✔ | ✔ | Runtime configuration outside the read-only code tree (section 7.8.1); the parser reads its availability state there |
 | `GENERIC_ADMIN_ENABLED=1` | | ✔ | | Allows `admin.*` actions; never set it on `/api` or `/sqlparser` |
 | `GENERIC_SQL_API_ENCRYPTION_KEY=<SECRET>` | ✔ | ✔ | | Decrypts the `databases.json` registry (11.3). The parser never touches the database |
 
 Optional variables such as `GENERIC_API_ALLOWED_ORIGINS`,
 `GENERIC_BACKUP_SIGNING_KEY`, and `DB_QUERY_TIMEOUT_SECONDS` are described in
-[Production Security and Deployment](Production-Security-and-Deployment.md#environment-and-secrets).
+[Production Security and Deployment](../Deployment-and-Operations.md#environment-and-secrets).
 
-### 11.3 Create and install the database encryption key
+#### 7.11.3. Create and install the database encryption key
 
 The key is 32 random bytes in Base64. Generate it straight into the clipboard
 so it is never displayed or written to PowerShell history:
@@ -625,9 +676,9 @@ off the command line:
 The value is stored in `C:\Windows\System32\inetsrv\config\applicationHost.config`,
 which only Administrators and SYSTEM can read. Never put the key in `web.config`,
 `databases.json`, a script file, the repository, or a command line. Rotation is
-described in [Database Configuration](Database-Configuration.md#secret-rotation).
+described in [Database Configuration](../Database-Integration.md#secret-rotation).
 
-### 11.4 Verify
+#### 7.11.4. Verify
 
 ```powershell
 & "$env:windir\System32\inetsrv\appcmd.exe" list config -section:system.webServer/fastCgi
@@ -636,16 +687,16 @@ described in [Database Configuration](Database-Configuration.md#secret-rotation)
 Three `application` entries must appear with the variables above. The output
 includes the key value, so do not save or share it.
 
-## 12. Create the IIS site and applications
+### 7.12. Create the IIS site and applications
 
-### 12.1 IIS Manager (GUI)
+#### 7.12.1. IIS Manager (GUI)
 
 1. **IIS Manager** → right-click **Sites** → **Add Website…**
    - **Site name**: `GenericReporting`
    - **Application pool**: click **Select…** → `GenericSQLAPI`
    - **Physical path**: `C:\GenericReporting\Frontend\Generic-Reporting-Framework\dist`
    - **Binding**: temporarily *http*, *All Unassigned*, port `80`, host name
-     `reports.example.internal` (section 14 replaces it with HTTPS).
+     `reports.example.internal` (section 7.14 replaces it with HTTPS).
    - **OK**.
 2. Right-click the new site → **Add Application…** three times:
 
@@ -657,9 +708,9 @@ includes the key value, so do not save or share it.
 
 3. Select the **site** → **Authentication** → **Anonymous Authentication** →
    **Edit…** → choose **Application pool identity** → **OK**. Static files are
-   then read as `IIS APPPOOL\GenericSQLAPI`, which section 10 already authorized.
+   then read as `IIS APPPOOL\GenericSQLAPI`, which section 7.10 already authorized.
 
-### 12.2 PowerShell equivalent
+#### 7.12.2. PowerShell equivalent
 
 ```powershell
 $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
@@ -671,7 +722,7 @@ $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
 & $appcmd set config GenericReporting -section:system.webServer/security/authentication/anonymousAuthentication /userName:"" /commit:apphost
 ```
 
-## 13. Install web.config files
+### 7.13. Install web.config files
 
 Copy each template to its folder and rename it to `web.config`:
 
@@ -696,7 +747,7 @@ The Admin Console and SQL Parser derive their asset URLs from the IIS
 application path, so `/admin` and `/sqlparser` work with or without a trailing
 slash; no path needs editing.
 
-### 13.1 Restrict the SQL Parser to loopback
+#### 7.13.1. Restrict the SQL Parser to loopback
 
 The SQL Parser is a developer tool with no login. On a site with a public
 binding, restrict it to the server itself (or do not create the `/sqlparser`
@@ -708,7 +759,7 @@ application at all if nobody needs it):
 3. **Add Allow Entry…** → **Specific IP address**: `127.0.0.1` → **OK**.
 4. **Add Allow Entry…** → `::1` → **OK**.
 
-### 13.2 Recycle and smoke-test over HTTP
+#### 7.13.2. Recycle and smoke-test over HTTP
 
 ```powershell
 & "$env:windir\System32\inetsrv\appcmd.exe" recycle apppool /apppool.name:GenericSQLAPI
@@ -719,15 +770,15 @@ The temporary binding answers only the configured host name, so the request
 supplies it explicitly.
 
 A `200` with `"status":"healthy"` proves IIS → FastCGI → PHP works. If you see a
-500 error page, use section 23 before continuing.
+500 error page, use section 7.23 before continuing.
 
-## 14. Configure HTTPS
+### 7.14. Configure HTTPS
 
 Production session cookies are `Secure`, so the application must be used over
 HTTPS. TLS policy (protocols and ciphers) is controlled by Windows Schannel, not
 by `web.config`.
 
-### 14.1 Import the certificate
+#### 7.14.1. Import the certificate
 
 Obtain a certificate whose Subject Alternative Names include
 `reports.example.internal`, as a `.pfx` with its private key:
@@ -741,7 +792,7 @@ Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -like '*reports.examp
 
 Delete the `.pfx` file from `C:\Temp` once imported.
 
-### 14.2 Add the HTTPS binding
+#### 7.14.2. Add the HTTPS binding
 
 1. **IIS Manager** → select site `GenericReporting` → **Bindings…** (right pane).
 2. **Add…** → **Type** `https`, **IP address** *All Unassigned*, **Port** `443`,
@@ -749,7 +800,7 @@ Delete the `.pfx` file from `C:\Temp` once imported.
    Indication**, **SSL certificate**: select the imported certificate → **OK**.
 3. Select the temporary `http` port 80 binding → **Remove**.
 
-### 14.3 Optional HTTP → HTTPS redirect
+#### 7.14.3. Optional HTTP → HTTPS redirect
 
 To accept `http://` and redirect permanently to HTTPS, use a separate redirect
 site so the application site never serves plain HTTP:
@@ -770,7 +821,7 @@ then:
 HSTS (`Strict-Transport-Security: max-age=31536000`) is sent by the HTTPS
 templates only.
 
-### 14.4 Reach the Admin Console from the server
+#### 7.14.4. Reach the Admin Console from the server
 
 Admin answers only requests whose client address is `127.0.0.1` or `::1`
 (both IIS and the application enforce this). A browser on the server that
@@ -785,7 +836,7 @@ Add-Content -Path "$env:windir\System32\drivers\etc\hosts" -Value "`r`n127.0.0.1
 Administer the site through a remote-desktop session on the server. Remote
 Admin access is intentionally not provided.
 
-## 15. Configure Windows Firewall
+### 7.15. Configure Windows Firewall
 
 Installing IIS enables the built-in **World Wide Web Services (HTTPS Traffic-In)**
 and **(HTTP Traffic-In)** rules. Confirm them, or create explicit rules:
@@ -807,13 +858,13 @@ Test-NetConnection sql01.example.internal -Port 1433
 `TcpTestSucceeded : True` is required. On the SQL Server host, allow inbound
 1433/TCP (or the instance's port) from the web server only.
 
-## 16. Prepare SQL Server
+### 7.16. Prepare SQL Server
 
 Run these in SQL Server Management Studio as a sysadmin. Grant only what the
-deployment uses; see [Database Configuration](Database-Configuration.md) for how
+deployment uses; see [Database Configuration](../Database-Integration.md) for how
 the application uses each setting.
 
-### 16.1 Option A: Windows authentication (recommended on a domain)
+#### 7.16.1. Option A: Windows authentication (recommended on a domain)
 
 The application connects as the identity of `php-cgi.exe`.
 
@@ -832,9 +883,9 @@ The application connects as the identity of `php-cgi.exe`.
 
   Alternatively set the pool identity to a dedicated domain service account
   (**Advanced Settings** → **Identity** → **Custom account**), create the login
-  for that account, and grant it the NTFS rights from section 10 instead.
+  for that account, and grant it the NTFS rights from section 7.10 instead.
 
-### 16.2 Option B: SQL Server authentication
+#### 7.16.2. Option B: SQL Server authentication
 
 Enable **SQL Server and Windows Authentication mode** (server **Properties** →
 **Security**), restart the SQL Server service, then:
@@ -845,7 +896,7 @@ CREATE LOGIN [generic_sql_api] WITH PASSWORD = N'<SECRET>', CHECK_POLICY = ON;
 
 Type the password interactively; do not save it in a script file.
 
-### 16.3 Database user and permissions
+#### 7.16.3. Database user and permissions
 
 ```sql
 USE [ApplicationDb];
@@ -863,14 +914,14 @@ user can read, and `data.write` can change every table it can write. Prefer
 narrower grants (specific schemas, tables, views, or procedures) and expose
 sensitive columns only through least-privilege views.
 
-### 16.4 Encryption and certificates
+#### 7.16.4. Encryption and certificates
 
 ODBC Driver 18 encrypts by default. In the Admin Console keep **Encrypt
 connection** on. Leave **Trust server certificate** off when SQL Server presents
 a certificate this web server trusts. Turning it on accepts any certificate and
 should be limited to isolated test environments.
 
-## 17. First Admin Console setup
+### 7.17. First Admin Console setup
 
 1. On the server, open `https://reports.example.internal/admin/`.
 2. The first visit shows **Create Super Admin**. Enter name, username, mobile
@@ -885,9 +936,9 @@ should be limited to isolated test environments.
    and **Save CORS**. Remove development origins you do not need.
 5. **Configuration → Security → Authentication**: choose the API authentication
    mode (`session` is the default; see
-   [Authentication and authorization](Authentication-and-Authorization.md)).
+   [Authentication and authorization](../Authentication-and-Authorization.md)).
 
-## 18. Configure the database connection
+### 7.18. Configure the database connection
 
 1. **Databases → Servers → + Add Server** (id, for example `sql01`, and a name):
    - **ODBC Driver**: `auto` or `ODBC Driver 18 for SQL Server`.
@@ -914,12 +965,12 @@ Failures are reported safely, for example `DATABASE_CONNECTION_FAILED`, or
 `DATABASE_CONFIGURATION_UNAVAILABLE` with the reason `encryption_key_missing`,
 `configuration_invalid`, or `configuration_missing`.
 
-## 19. Verify the deployment
+### 7.19. Verify the deployment
 
 Run from the server (or a client that resolves the hostname) without disabling
 certificate validation.
 
-### 19.1 Health endpoints
+#### 7.19.1. Health endpoints
 
 ```powershell
 curl.exe -i https://reports.example.internal/health/live
@@ -931,9 +982,9 @@ curl.exe -i https://reports.example.internal/health/ready
   valid, the API is enabled, database access is connected, the database
   configuration decrypts, and no recent connectivity failure is cached. It never
   opens a SQL connection. Otherwise `503` with a safe category per check. See
-  [Monitoring and Health](Monitoring-and-Health.md).
+  [Monitoring and Health](../Monitoring-and-Health.md).
 
-### 19.2 API
+#### 7.19.2. API
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri https://reports.example.internal/api -ContentType 'application/json' -Body '{"action":"setup.status"}'
@@ -943,7 +994,7 @@ curl.exe -i https://reports.example.internal/api/not-a-route
 The first returns a JSON envelope with `"success": true`. The second is rejected
 by the API `web.config` allowlist with a plain `404` and no IIS detail page.
 
-### 19.3 SQL Parser
+#### 7.19.3. SQL Parser
 
 On the server, open `https://reports.example.internal/sqlparser/`, enter
 `SELECT ItemCode FROM Items`, and click **Parse SQL**. Then confirm the assets:
@@ -955,7 +1006,7 @@ curl.exe -sI https://reports.example.internal/sqlparser/assets/js/app.js  | Sele
 
 Expect `200` with `text/css` and `application/javascript`.
 
-### 19.4 System Health
+#### 7.19.4. System Health
 
 **Admin → System Health** should show:
 
@@ -972,7 +1023,7 @@ Try **Disable** on the API: `/api` requests then return `503
 SERVICE_UNAVAILABLE` while Admin and `/health/live` keep working. **Enable** it
 again.
 
-### 19.5 Sensitive paths
+#### 7.19.5. Sensitive paths
 
 ```powershell
 foreach ($p in '/api/../config/admin.json', '/api/config/admin.json', '/sqlparser/src/SqlParser.php', '/web.config') {
@@ -982,7 +1033,7 @@ foreach ($p in '/api/../config/admin.json', '/api/config/admin.json', '/sqlparse
 
 None may return `200` with file contents.
 
-## 20. Logging
+### 7.20. Logging
 
 | Log | Location |
 |---|---|
@@ -995,9 +1046,9 @@ None may return `200` with file contents.
 Every API error response carries `meta.requestId` (also the `X-Request-ID`
 header); search the dated application logs for it. Logs never contain
 passwords, keys, or query parameter values. Rotate and archive them with your
-operations tooling; see [Logging](Logging.md).
+operations tooling; see [Logging](../Logging.md).
 
-## 21. Backups and restore
+### 7.21. Backups and restore
 
 > **Application backup is not a SQL Server backup.** Recovery points contain
 > only application configuration (users, roles, API-key hashes, Admin settings,
@@ -1018,34 +1069,34 @@ operations tooling; see [Logging](Logging.md).
 - **Scheduled backups:** the Admin schedule only stores settings. Create a
   Windows **Task Scheduler** task that runs
   `C:\PHP\php.exe C:\GenericReporting\Backend\scripts\application-backup.php scheduled-create`
-  under an account with the section 10 permissions. That task must receive the
+  under an account with the section 7.10 permissions. That task must receive the
   same `GENERIC_RUNTIME_CONFIG_DIR` and `GENERIC_SQL_API_ENCRYPTION_KEY` as the
   Admin registration, the key through your organization's secret-injection
   mechanism and never as a command-line argument.
 - **Health:** the System Health **Backup** card reports the latest verified
   recovery point, the schedule, and failures without affecting overall health.
 
-Full details: [Backup and Recovery](Backup-and-Recovery.md).
+Full details: [Backup and Recovery](../Backup-and-Recovery.md).
 
-## 22. Updates, OPcache, and rollback
+### 7.22. Updates, OPcache, and rollback
 
 `opcache.validate_timestamps = 0`, so PHP keeps serving cached code until the
 pool recycles. Every update must end with a recycle.
 
-### 22.1 Update procedure
+#### 7.22.1. Update procedure
 
-1. Create an application backup (section 21) and confirm SQL Server backups are current.
+1. Create an application backup (section 7.21) and confirm SQL Server backups are current.
 2. Optionally **Disable** the API in System Health so clients get a clean `503`.
 3. Copy the new release over `Backend` (and the new frontend `dist`). Do not
    overwrite `state\config`, `database\config\databases.json`, `runtime\secrets`,
    `logs`, `storage`, or `backups`.
 4. Re-copy any changed `deployment\iis\*.web.config.example` files to their
-   `web.config` locations (section 13), keeping local edits such as the redirect
+   `web.config` locations (section 7.13), keeping local edits such as the redirect
    hostname or parser IP restrictions.
-5. With `GENERIC_RUNTIME_CONFIG_DIR` set as in section 8.3, run
+5. With `GENERIC_RUNTIME_CONFIG_DIR` set as in section 7.8.3, run
    `C:\PHP\php.exe C:\GenericReporting\Backend\scripts\bootstrap-runtime-configuration.php`
    (adds any new configuration files without overwriting existing values) and
-   re-run the NTFS commands from section 10, which also keep `Backend\config`
+   re-run the NTFS commands from section 7.10, which also keep `Backend\config`
    and the development runtimes read-only after the copy.
 6. Recycle: `& "$env:windir\System32\inetsrv\appcmd.exe" recycle apppool /apppool.name:GenericSQLAPI`
 7. Hard-refresh browsers (Ctrl+F5) so new Admin/parser JavaScript loads.
@@ -1055,35 +1106,35 @@ pool recycles. Every update must end with a recycle.
    leave the password blank, and **Save**: the worker migrates it, with its own encryption key,
    into `database\config\databases.json` and removes the V2 file. Then check
    the **Databases** page. Do not put the encryption key on a command line to
-   run the migration script instead. See [Upgrading to V3](Upgrading-to-V3.md).
-9. Re-run section 19 and **Enable** the API.
+   run the migration script instead. See [Upgrading to V3](../upgrades/Upgrading-to-V3.md).
+9. Re-run section 7.19 and **Enable** the API.
 
-### 22.2 Rollback
+#### 7.22.2. Rollback
 
 1. Keep the previous release folder (for example `C:\GenericReporting\releases\<version>`).
 2. Copy the previous code back over `Backend`/`dist`, keeping the state folders listed above.
 3. If configuration must also go back, restore the matching application backup
-   (section 21). Restore SQL Server data only through SQL Server-native restores.
-4. Recycle the application pool and re-run section 19.
+   (section 7.21). Restore SQL Server data only through SQL Server-native restores.
+4. Recycle the application pool and re-run section 7.19.
 
 Rolling back from V3 to V2 needs the application backup created with V2 before
 the upgrade: V2 cannot read `databases.json`, and the V3 migration removed the
 V2 `database.json`. Restore that backup with the V2 code (it brings back
 `database.json`); servers and databases added after the upgrade are not part of
-it. See [Upgrading to V3](Upgrading-to-V3.md#rolling-back).
+it. See [Upgrading to V3](../upgrades/Upgrading-to-V3.md#rolling-back).
 
-## 23. Troubleshooting
+### 7.23. Troubleshooting
 
 | Symptom | Likely cause and fix |
 |---|---|
-| **HTTP 500.19** "cannot be used at this path" | `handlers` or `ipSecurity` still locked: run section 3.4 |
+| **HTTP 500.19** "cannot be used at this path" | `handlers` or `ipSecurity` still locked: run section 7.3.4 |
 | **HTTP 500** "FastCGI application ... not found" / 500.0 | The handler's `scriptProcessor` has no matching FastCGI registration: re-run 11.2 exactly (path and arguments must match) |
-| **404** for `/api`, health routes, or Admin pages | URL Rewrite not installed (section 4) or a `web.config` missing (section 13) |
+| **404** for `/api`, health routes, or Admin pages | URL Rewrite not installed (section 7.4) or a `web.config` missing (section 7.13) |
 | Admin returns **403** or **404** | Not browsing from loopback (14.4), or `GENERIC_ADMIN_ENABLED=1` missing on the Admin registration |
 | Admin shows a **Server** tab or PID/port, or Start/Stop instead of Enable/Disable | That boundary is not in production mode: `GENERIC_APP_ENV=production` missing on its FastCGI registration; fix 11.2, recycle, Ctrl+F5 |
 | Changes not visible after an update | OPcache: recycle the pool (22.1) and hard-refresh the browser |
 | Browser requests to `/api` fail with **403 `CORS_ORIGIN_DENIED`** | The production origin is not in Configuration → Security → CORS (17.4) |
-| Login succeeds but the session is immediately lost | Using `http://` instead of HTTPS (production cookies are Secure), or `session.save_path` not writable by the pool (sections 6.3 and 10) |
+| Login succeeds but the session is immediately lost | Using `http://` instead of HTTPS (production cookies are Secure), or `session.save_path` not writable by the pool (sections 7.6.3 and 7.10) |
 | `DATABASE_UNAVAILABLE` (503) from the API | Database access is disconnected: System Health → Database → Connect |
 | `DATABASE_CONFIGURATION_UNAVAILABLE` with `encryption_key_missing` | The key is not on that boundary's FastCGI registration (11.3), or the pool was not recycled |
 | `configuration_invalid` after changing the key | The key does not match the saved ciphertext: restore the original key; never generate a replacement for existing ciphertext |
@@ -1095,7 +1146,7 @@ it. See [Upgrading to V3](Upgrading-to-V3.md#rolling-back).
 Run the read-only validator for a structured report:
 `C:\PHP\php.exe C:\GenericReporting\Backend\scripts\validate-production.php`.
 
-## 24. Final production checklist
+### 7.24. Final production checklist
 
 - [ ] Windows Server x64 patched; IIS with Static Content, Request Filtering, IP and Domain Restrictions, CGI, and Management Tools installed
 - [ ] `handlers` and `ipSecurity` sections unlocked; Default Web Site stopped
@@ -1114,6 +1165,46 @@ Run the read-only validator for a structured report:
 - [ ] Firewall allows 443 (and 80 only for the redirect); SQL Server reachable on its port
 - [ ] SQL login/user created with least-privilege permissions
 - [ ] Super Admin created; production origin added to CORS; database saved (encrypted) and connected
-- [ ] `/health/live` 200, `/health/ready` 200, API, SQL Parser, and System Health verified (section 19)
+- [ ] `/health/live` 200, `/health/ready` 200, API, SQL Parser, and System Health verified (section 7.19)
 - [ ] First application backup created; signing and encryption keys stored separately; SQL Server backups scheduled
 - [ ] Update, recycle, and rollback procedure rehearsed
+
+## 8. Validation
+
+Complete sections 7.19 and 7.24 and retain the read-only production validator,
+health, header, route, permission, and database-test evidence.
+
+## 9. Expected results
+
+HTTPS serves only intended boundaries; Admin and Parser restrictions hold;
+liveness and readiness succeed; configuration is encrypted; and no private
+runtime file is web-accessible.
+
+## 10. Failure handling
+
+Use section 7.23 and request IDs in operational logs. Stop acceptance when TLS,
+ACL, Admin isolation, configuration validation, or database checks fail.
+
+## 11. Rollback or recovery
+
+Follow section 7.22. Restore the previous code artifact and compatible verified
+application configuration, recycle the application pool, and revalidate. SQL
+Server recovery uses the separate DBA procedure.
+
+## 12. Escalation criteria
+
+Escalate unresolved IIS/FastCGI, certificate, secret-access, SQL authentication,
+data-integrity, or security-boundary failures to the responsible organizational
+owner. Names and response times require organizational approval.
+
+## 13. Related documentation
+
+See [system requirements](../System-Requirements.md), [deployment and
+operations](../Deployment-and-Operations.md), [security
+architecture](../Security-Architecture.md), and [SOP-006](SOP-006-Backup-and-Recovery.md).
+
+## 14. Revision history
+
+| Revision | Date | Summary | Approval |
+|---|---|---|---|
+| 1.0-draft | Not assigned | Corporate handover draft based on the stable deployment procedure | Pending |

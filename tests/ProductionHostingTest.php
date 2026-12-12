@@ -117,7 +117,7 @@ foreach ([$linuxLauncher, $windowsLauncher] as $launcher) {
     productionHostingAssert(!preg_match('/systemctl|iisreset|appcmd|net\s+(?:start|stop)|sc\s+(?:start|stop)|nginx\s+-s/i', $launcher), 'Development launcher contains infrastructure service control.');
 }
 
-$hostingDocumentation = (string)file_get_contents($root . '/docs/Production-Security-and-Deployment.md');
+$hostingDocumentation = (string)file_get_contents($root . '/docs/Deployment-and-Operations.md');
 foreach (['IIS', 'FastCGI', 'Nginx', 'PHP-FPM', 'OPcache'] as $topic) {
     productionHostingAssert(str_contains($hostingDocumentation, $topic), "Production hosting documentation is missing {$topic}.");
 }

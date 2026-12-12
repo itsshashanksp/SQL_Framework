@@ -9,8 +9,8 @@ require_once __DIR__ . '/../app/Middleware/CsrfProtectionMiddleware.php';
 
 /*
  * Regression coverage for the v2.1.3 findings AAPI-03 – AAPI-08
- * (findings register in docs/security/Security-Verification.md; current
- * controls in docs/security/Security-Model.md).
+ * (findings register in docs/assurance/Security-Verification.md; current
+ * controls in docs/Security-Architecture.md).
  */
 
 function hardeningAssert(bool $condition, string $message): void

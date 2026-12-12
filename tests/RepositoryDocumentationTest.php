@@ -12,7 +12,7 @@ $application = require $root . '/config/app.php';
 $readme = (string)file_get_contents($root . '/README.md');
 $changelog = (string)file_get_contents($root . '/CHANGELOG.md');
 $roadmap = (string)file_get_contents($root . '/docs/Roadmap.md');
-$aiGuide = (string)file_get_contents($root . '/docs/AI-Development-Guide.md');
+$maintainerGuide = (string)file_get_contents($root . '/docs/guides/Maintainer-Guide.md');
 $adminExample = json_decode((string)file_get_contents($root . '/config/admin.example.json'), true, 512, JSON_THROW_ON_ERROR);
 $databaseStateExample = json_decode((string)file_get_contents($root . '/config/database-state.example.json'), true, 512, JSON_THROW_ON_ERROR);
 $applicationRuntimeExample = json_decode((string)file_get_contents($root . '/config/application-runtime-state.example.json'), true, 512, JSON_THROW_ON_ERROR);
@@ -53,7 +53,7 @@ repositoryDocumentationAssert(
     'Changelog release status is inconsistent.'
 );
 repositoryDocumentationAssert(
-    str_starts_with($readme, "# Framework\n")
+    str_starts_with($readme, "# Generic SQL REST API Framework\n")
         && str_contains($readme, "| **v{$version}** | **Completed (2026-10-09) — current version** |")
         && str_contains($readme, '| v2.1.0 | Completed |')
         && !preg_match('/v[123]\.[01]\.0[^.\n]*unreleased/i', $readme)
@@ -67,7 +67,7 @@ foreach (['README.md' => $readme, 'docs/Roadmap.md' => $roadmap] as $document =>
         "{$document} claims support for another database engine."
     );
 }
-repositoryDocumentationAssert(is_file($root . '/docs/Upgrading-to-V3.md'), 'The V2 to V3 upgrade guide is missing.');
+repositoryDocumentationAssert(is_file($root . '/docs/upgrades/Upgrading-to-V3.md'), 'The V2 to V3 upgrade guide is missing.');
 
 // The roadmap separates completed, upcoming, and deferred work and records the
 // real release state of each milestone.
@@ -82,7 +82,7 @@ foreach ([
     '| v2.0.0 | Platform expansion and security | Completed (2026-10-05) |',
     '| v2.1.0 | Security verification, operational hardening, and generic authorization | Completed |',
     "| v{$version} | Multi-database support for SQL Server | Completed (2026-10-09) |",
-    '| v3.1 | Developer experience and API integration | Upcoming |',
+    '| v3.1 | Developer experience and API integration | Planned |',
 ] as $milestone) {
     repositoryDocumentationAssert(str_contains($roadmap, $milestone), "Roadmap does not record milestone: {$milestone}");
 }
@@ -92,16 +92,33 @@ foreach (['README.md' => $readme, 'CHANGELOG.md' => $changelog, 'docs/Roadmap.md
     repositoryDocumentationAssert(preg_match('/\b2\.2\.0\b|\bv2\.2\b/i', $text) !== 1, "{$document} describes a v2.2 milestone.");
 }
 repositoryDocumentationAssert(
-    preg_match('/\bPhase [0-9]/', $roadmap) !== 1 && is_file($root . '/docs/Windows-IIS-Deployment.md'),
+    preg_match('/\bPhase [0-9]/', $roadmap) !== 1 && is_file($root . '/docs/sop/SOP-001-Windows-IIS-Deployment.md'),
     'Roadmap contains a phase diary or the Windows deployment guide is missing.'
 );
 
+foreach (['Product-Overview.md', 'System-Requirements.md', 'Configuration-Reference.md',
+    'Architecture.md', 'Security-Architecture.md', 'Database-Integration.md',
+    'Administration.md', 'Deployment-and-Operations.md'] as $productDocument) {
+    repositoryDocumentationAssert(is_file($root . '/docs/' . $productDocument), "Product document is missing: {$productDocument}.");
+}
+for ($number = 1; $number <= 8; $number++) {
+    $matches = glob($root . '/docs/sop/SOP-' . sprintf('%03d', $number) . '-*.md') ?: [];
+    repositoryDocumentationAssert(count($matches) === 1, "SOP-" . sprintf('%03d', $number) . ' is missing or duplicated.');
+    $sop = (string)file_get_contents($matches[0]);
+    foreach (['Document control', 'Purpose', 'Scope', 'Responsibilities', 'Prerequisites', 'Required permissions',
+        'Safety considerations', 'Execution procedure', 'Validation', 'Expected results', 'Failure handling',
+        'Rollback or recovery', 'Escalation criteria', 'Related documentation', 'Revision history'] as $section) {
+        repositoryDocumentationAssert(str_contains($sop, $section), basename($matches[0]) . " is missing SOP section: {$section}.");
+    }
+}
+
 // Security documentation: one current model, one verification record with the
 // complete findings register, and the penetration-test handoff.
-foreach (['Security-Model.md', 'Security-Verification.md', 'Penetration-Test-Preparation.md', 'Windows-PHP-Runtime.sha256'] as $securityDocument) {
-    repositoryDocumentationAssert(is_file($root . '/docs/security/' . $securityDocument), "Security document is missing: {$securityDocument}.");
+repositoryDocumentationAssert(is_file($root . '/docs/Security-Architecture.md'), 'Security architecture is missing.');
+foreach (['Security-Verification.md', 'Penetration-Test-Preparation.md', 'Windows-PHP-Runtime.sha256'] as $securityDocument) {
+    repositoryDocumentationAssert(is_file($root . '/docs/assurance/' . $securityDocument), "Security evidence is missing: {$securityDocument}.");
 }
-$verification = (string)file_get_contents($root . '/docs/security/Security-Verification.md');
+$verification = (string)file_get_contents($root . '/docs/assurance/Security-Verification.md');
 foreach (['Current status', 'Verification history', 'Findings register', 'Runtime dependencies', 'Deferred security work'] as $section) {
     repositoryDocumentationAssert(
         preg_match('/^## ' . preg_quote($section, '/') . '$/m', $verification) === 1,
@@ -143,7 +160,12 @@ $markdownAnchors = static function (string $path) use ($markdownSlug): array {
     preg_match_all('/^#{1,6}\s+(.+?)\s*#*$/m', (string)file_get_contents($path), $headings);
     return array_map($markdownSlug, $headings[1]);
 };
-foreach (array_merge([$root . '/README.md', $root . '/CHANGELOG.md', $root . '/CONTRIBUTING.md'], glob($root . '/docs/*.md') ?: [], glob($root . '/docs/security/*.md') ?: []) as $document) {
+$documentation = [$root . '/README.md', $root . '/CHANGELOG.md', $root . '/CONTRIBUTING.md'];
+$documentationIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/docs', FilesystemIterator::SKIP_DOTS));
+foreach ($documentationIterator as $documentFile) {
+    if ($documentFile->isFile() && strtolower($documentFile->getExtension()) === 'md') $documentation[] = $documentFile->getPathname();
+}
+foreach ($documentation as $document) {
     preg_match_all('/\]\(([^)\s]*)\)/', (string)file_get_contents($document), $links);
     foreach ($links[1] as $link) {
         if ($link === '' || preg_match('#^[a-z][a-z0-9+.-]*:#i', $link) === 1) continue;
@@ -160,8 +182,8 @@ foreach (array_merge([$root . '/README.md', $root . '/CHANGELOG.md', $root . '/C
 }
 foreach (['request flow', 'X-API-Key', 'queries/system/', 'php -n tests/run.php'] as $guideMarker) {
     repositoryDocumentationAssert(
-        str_contains(strtolower($aiGuide), strtolower($guideMarker)),
-        "AI development guide is missing {$guideMarker}."
+        str_contains(strtolower($maintainerGuide), strtolower($guideMarker)),
+        "Maintainer guide is missing {$guideMarker}."
     );
 }
 

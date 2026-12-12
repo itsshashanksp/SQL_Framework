@@ -7,6 +7,12 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
 
 ### Added
 
+- Corporate product handover documentation now separates product references,
+  maintainer guides, operational SOPs, versioned upgrades, assurance evidence,
+  and archived records. New product overview, system requirements,
+  configuration reference, and operations procedures document the stable
+  implementation without changing it.
+
 - A tracked, opt-in `examples/` library now preserves application SQL Resources,
   provides generic read-only SQL and validated API request examples, and tests
   that examples stay outside live discovery. Runtime `queries/reports/` and
@@ -80,6 +86,13 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
 
 ### Fixed
 
+- The access-scope HTTP regression now validates the existing connection error
+  contract precisely: connection timeouts are HTTP 504, while unavailable,
+  failed, and authentication connection outcomes remain HTTP 503. Production
+  error mapping is unchanged.
+- Documentation navigation and source-validation tests now follow the corporate
+  hierarchy and validate relocated references recursively.
+
 - The database availability gate applies only to data actions. A request with
   an invalid action is rejected by validation (`400 INVALID_REQUEST`)
   regardless of database state instead of `503 DATABASE_UNAVAILABLE`; data
@@ -91,7 +104,7 @@ Planned work is in [docs/Roadmap.md](docs/Roadmap.md).
 Multi-database support for Microsoft SQL Server: several server profiles and
 databases behind logical database ids, with same-server cross-database
 SELECT. SQL Server remains the only database engine. Upgrade instructions and
-compatibility notes are in [Upgrading to V3](docs/Upgrading-to-V3.md).
+compatibility notes are in [Upgrading to V3](docs/upgrades/Upgrading-to-V3.md).
 
 ### Added
 
@@ -173,7 +186,7 @@ model. The API no longer needs application-specific table, write-target, or
 routine registrations: authorization is decided by role permissions, and the
 database login's permissions are the data access boundary. Security findings
 and evidence are in
-[docs/security/Security-Verification.md](docs/security/Security-Verification.md).
+[docs/assurance/Security-Verification.md](docs/assurance/Security-Verification.md).
 
 ### Changed
 

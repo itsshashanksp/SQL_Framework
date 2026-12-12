@@ -9,15 +9,15 @@ it was not shortened merely to make the library look uniform.
 
 | Contract | Canonical source |
 | --- | --- |
-| Endpoint, transport, and request lifecycle | [HTTP API](API.md) |
-| Public actions and parameters | [Action reference](Action-Reference.md) and [JSON request reference](JSON-Request-Reference.md) |
-| Responses and errors | [Response reference](Response-Reference.md) and [Errors and validation](Errors-and-Validation.md) |
-| Authentication and authorization | [Authentication and authorization](Authentication-and-Authorization.md) |
-| Access-scope restrictions | [Access scopes](Access-Scopes.md) |
-| SQL Resource execution and authoring | [SQL Resource mode](SQL-Resource-Mode.md) and [authoring](SQL-Resource-Authoring.md) |
-| Deployment security | [Production security and deployment](Production-Security-and-Deployment.md) |
-| Dashboard integration | [Frontend integration](Frontend-Integration.md) |
-| Release history and status | [`CHANGELOG.md`](../CHANGELOG.md) and [Roadmap](Roadmap.md) |
+| Endpoint, transport, and request lifecycle | [HTTP API](../api/HTTP-API.md) |
+| Public actions and parameters | [Action reference](../api/Action-Reference.md) and [JSON request reference](../api/JSON-Request-Reference.md) |
+| Responses and errors | [Response reference](../api/Response-Reference.md) and [Errors and validation](../api/Errors-and-Validation.md) |
+| Authentication and authorization | [Authentication and authorization](../Authentication-and-Authorization.md) |
+| Access-scope restrictions | [Access scopes](../Access-Scopes.md) |
+| SQL Resource execution and authoring | [SQL Resource mode](../api/SQL-Resource-Mode.md) and [authoring](../guides/SQL-Resource-Authoring.md) |
+| Deployment security | [Production security and deployment](../Deployment-and-Operations.md) |
+| Dashboard integration | [Frontend integration](../guides/Frontend-Integration.md) |
+| Release history and status | [`CHANGELOG.md`](../../CHANGELOG.md) and [Roadmap](../Roadmap.md) |
 
 ## Repository and maintenance documents
 

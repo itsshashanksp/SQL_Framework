@@ -20,7 +20,7 @@ require_once __DIR__ . '/../database/drivers/SqlServerDriver.php';
 
 /*
  * Regression coverage for the v2.1.2 static security remediation
- * (docs/security/Security-Verification.md).
+ * (docs/assurance/Security-Verification.md).
  */
 
 function remediationAssert(bool $condition, string $message): void

@@ -1,4 +1,4 @@
-# Database Configuration
+# Database integration
 
 System Health manages a runtime availability gate, not a permanent SQL connection, and never starts or stops SQL Server. There is no connection pool: every database request opens and closes its own ODBC connection.
 
@@ -13,7 +13,7 @@ System Health reports the resulting state as `disabled`, `connected`, or `unheal
 Multiple databases are managed on the Admin Console's **Databases** page:
 server profiles hold connection settings and encrypted credentials, and each
 database context names its profile and SQL Server database. See
-[Admin Console](Admin-Console.md#server-profiles-and-databases). The settings
+[Admin Console](Administration.md#server-profiles-and-databases). The settings
 below describe a server profile's connection. (The former Configuration →
 Database tab was removed; its `admin.database.*` actions remain for the
 default database.)
@@ -53,7 +53,7 @@ A V2 `database/config/database.json` (plaintext or a `version: 1` envelope) is
 still read until it is migrated: it serves as the `default` server profile and
 `default` database. The first registry write (an Admin save) or
 `php scripts/migrate-database-registry.php` migrates it, verifies the result,
-and removes the V2 file. See [Upgrading to V3](Upgrading-to-V3.md).
+and removes the V2 file. See [Upgrading to V3](upgrades/Upgrading-to-V3.md).
 
 Leaving the password field blank while editing retains an existing password;
 passwords are never returned to the browser. Saving a new configuration requires
@@ -104,7 +104,7 @@ The key is a random 32-byte value represented in Base64 and supplied separately 
 
 On production hosts, inject the key into the IIS FastCGI application-pool or
 PHP-FPM pool/service environment. On IIS it belongs on the API and Admin FastCGI
-registrations; [Windows Server IIS deployment](Windows-IIS-Deployment.md#113-create-and-install-the-database-encryption-key)
+registrations; [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md#7113-create-and-install-the-database-encryption-key)
 shows how to generate it without displaying it and install it through IIS
 Manager. Do not add it to `web.config`, an Nginx server
 block, a launcher command line, a repository `.env`, or a file below a served
@@ -152,7 +152,7 @@ Windows. In that mode the driver adds `Trusted_Connection=yes` and supplies empt
 ODBC credentials; the PHP process account must have SQL Server access. Under IIS
 that is the application-pool identity (`IIS APPPOOL\<pool>` for a local SQL
 Server, or the web server's computer account `DOMAIN\HOST$` for a remote one);
-see [Windows Server IIS deployment](Windows-IIS-Deployment.md#16-prepare-sql-server). Linux
+see [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md#716-prepare-sql-server). Linux
 Admin responses expose only SQL authentication, crafted Admin requests selecting
 Windows authentication are rejected, and the driver enforces the same boundary.
 
@@ -214,7 +214,7 @@ configuration; never back up plaintext configuration.
 
 A V2 plaintext configuration and the former password-only encrypted format
 remain readable until migration. Files are not migrated merely by loading
-them; migrate explicitly (see [Upgrading to V3](Upgrading-to-V3.md)) so
+them; migrate explicitly (see [Upgrading to V3](upgrades/Upgrading-to-V3.md)) so
 plaintext does not persist indefinitely.
 
 The query timeout is separate application configuration: the runtime setting

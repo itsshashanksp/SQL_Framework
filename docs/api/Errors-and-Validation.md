@@ -126,7 +126,7 @@ client messages, and raw ODBC diagnostics are categorized before a response is
 built. Clients never receive stack traces, source paths, line numbers, SQL, ODBC
 messages, connection strings, environment values, credentials, keys, session
 IDs, CSRF tokens, cookies, or authorization headers. Details go to the redacted
-logs described in [Logging](Logging.md).
+logs described in [Logging](../Logging.md).
 
 ## Hosting boundary
 
@@ -141,4 +141,4 @@ JSON errors through unchanged; verify this on the target host.
 Validation is one layer of the security model. Query construction, SQL
 Resource containment, identifier and catalog checks, and credential handling are
 described in
-[Security model](security/Security-Model.md#data-access-controls).
+[Security model](../Security-Architecture.md#data-access-controls).

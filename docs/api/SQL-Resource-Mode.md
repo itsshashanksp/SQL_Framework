@@ -210,7 +210,7 @@ file has that basename. If several directories contain `item.sql`, the caller
 must use the full relative ID.
 
 Adding and reviewing resource files is covered in
-[SQL Resource authoring](SQL-Resource-Authoring.md).
+[SQL Resource authoring](../guides/SQL-Resource-Authoring.md).
 
 ## SQL capabilities and security
 

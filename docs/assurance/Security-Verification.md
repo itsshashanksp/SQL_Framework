@@ -3,7 +3,7 @@
 This is the security verification record for Framework
 backend: what was verified, how, every finding with its current status, and
 the security work that remains. Current controls are described in
-[Security model](Security-Model.md); the outstanding external test is scoped in
+[Security model](../Security-Architecture.md); the outstanding external test is scoped in
 [Penetration-test preparation](Penetration-Test-Preparation.md).
 
 No password, hash, API key, encryption key, session identifier, or other secret
@@ -19,7 +19,7 @@ is reproduced here.
   [Generic authorization model](#generic-authorization-model-v210).
 - Every finding below has a recorded status. Open items are design limitations,
   hardening opportunities, or accepted risks, each documented in
-  [Security model](Security-Model.md#accepted-risks-and-deployment-responsibilities)
+  [Security model](../Security-Architecture.md#accepted-risks-and-deployment-responsibilities)
   or [Limitations](../Limitations.md).
 - v3.0.0 (multi-database) adds a repository-level isolation sweep
   (`SecurityIsolationRegressionTest`): unregistered and system databases,
@@ -29,7 +29,7 @@ is reproduced here.
   tampering and key handling, and secret leakage through errors. It found and
   fixed missing Azure SQL cross-database detection, test writes into live logs
   and state, and Admin acceptance of unrenderable catalog names. See
-  [Security model](Security-Model.md#database-isolation).
+  [Security model](../Security-Architecture.md#database-isolation).
 - All verification so far was performed against the repository and local,
   isolated deployments. **No deployed production-like host has been tested, and
   the external penetration test has not been performed.**
@@ -189,7 +189,7 @@ separately installed PHP.
 | Component | PHP 8.5.10, Thread Safe, x64, Visual C++ 2022 (VS17) build |
 | Bundled OpenSSL | 3.5.7 |
 | Provenance | Build metadata matches the official windows.php.net release pipeline; the original download URL and archive checksum were not recorded |
-| Integrity record | [Windows-PHP-Runtime.sha256](Windows-PHP-Runtime.sha256), verified with `sha256sum -c docs/security/Windows-PHP-Runtime.sha256` from the repository root |
+| Integrity record | [Windows-PHP-Runtime.sha256](Windows-PHP-Runtime.sha256), verified with `sha256sum -c docs/assurance/Windows-PHP-Runtime.sha256` from the repository root |
 
 Compare the bundle with current PHP 8.5 and OpenSSL 3.5 security releases when
 the dependency review is repeated, and record the official archive URL and

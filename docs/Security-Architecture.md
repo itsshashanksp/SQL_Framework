@@ -1,16 +1,16 @@
-# Security model
+# Security architecture
 
 This document describes how security works in the current release: the trust
 boundaries, the controls that enforce them, and the risks that are accepted by
 design. It is the authoritative security reference.
 
 - Findings, verification history, and deferred security work are recorded in
-  [Security verification](Security-Verification.md).
+  [Security verification](assurance/Security-Verification.md).
 - Scope and rules for the outstanding external penetration test are in
-  [Penetration-test preparation](Penetration-Test-Preparation.md).
+  [Penetration-test preparation](assurance/Penetration-Test-Preparation.md).
 - Deployment procedures are in
-  [Production security and deployment](../Production-Security-and-Deployment.md)
-  and [Windows Server IIS deployment](../Windows-IIS-Deployment.md).
+  [Production security and deployment](Deployment-and-Operations.md)
+  and [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md).
 
 ## Architecture and trust boundaries
 
@@ -76,7 +76,7 @@ returns `404 NOT_FOUND` before authentication.
 | `metadata.*` | API mode | `metadata.read` or `frontend.read` | No |
 
 Every action above is then limited by the principal's
-[access scopes](../Access-Scopes.md): databases, tables, columns, SQL
+[access scopes](Access-Scopes.md): databases, tables, columns, SQL
 Resources, filter columns, and metadata operations, enforced before execution.
 
 *API mode* is `authentication.mode`: `none` creates an anonymous principal with
@@ -94,14 +94,14 @@ gate and returns `409` once the installation is initialized. Middleware order:
 body checks → logging → allowlist → `LocalAdminMiddleware` → authentication (session) → rate limit →
 `AdminAuthorizationMiddleware` → CSRF → validator and controller. The Admin API
 has no application-runtime or database-availability gate, so it stays usable
-for recovery. The full action list is in [Admin Console](../Admin-Console.md).
+for recovery. The full action list is in [Admin Console](Administration.md).
 
 **Health (`api/health.php`).** `GET`/`HEAD` only. `/health/live` returns
 `status`, `service`, and `version`; `/health/ready` returns an overall status
 and four categorical checks and never opens a SQL connection. Probes are
 recognized by their final path segments, so `/api/health/ready` behaves like
 `/health/ready`. Any other path to `health.php` returns development process
-metadata (see SSA-14 in [Security verification](Security-Verification.md)).
+metadata (see SSA-14 in [Security verification](assurance/Security-Verification.md)).
 Detailed health is the Admin action `admin.health`.
 
 ## Roles and permissions
@@ -316,7 +316,7 @@ and SQL parameter values. Operational logs record logical database ids; an
 unexpected failure's SQL Server diagnostic text, which may name a database or
 object but never a credential or connection string, is kept there (redacted)
 for operators and never returned to clients. Logging fails open. Rotation, retention, and central
-collection are deployment responsibilities. See [Logging](../Logging.md).
+collection are deployment responsibilities. See [Logging](Logging.md).
 
 ## Backups
 
@@ -326,19 +326,19 @@ logs, and SQL Server data are excluded by a fixed list that is validated on
 restore. SHA-256 integrity and an HMAC-SHA256 manifest signature are verified
 before preview and restore. Restore requires the Admin gate, `admin.manage`,
 CSRF, and explicit confirmation, and rolls back if activation or its health
-check fails. See [Backup and recovery](../Backup-and-Recovery.md).
+check fails. See [Backup and recovery](Backup-and-Recovery.md).
 
 ## Errors
 
 Unexpected, database, credential, and timeout failures map to fixed codes.
 Responses never contain paths, SQL, ODBC diagnostics, environment values,
 credentials, or stack traces; the request ID correlates them with redacted
-server logs. See [Errors and validation](../Errors-and-Validation.md).
+server logs. See [Errors and validation](api/Errors-and-Validation.md).
 
 ## Accepted risks and deployment responsibilities
 
 These are current, documented properties of the design. Their finding records
-are in [Security verification](Security-Verification.md).
+are in [Security verification](assurance/Security-Verification.md).
 
 - **Single-host state.** Sessions, rate-limit counters, lock files, and runtime
   configuration are local files with advisory locks. Run one application host

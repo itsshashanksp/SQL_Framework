@@ -3,7 +3,7 @@
 The repository includes launchers that run the complete backend on one machine
 with PHP's built-in server. This is for development only: it is single-process
 per service and is not a production host. Production uses IIS/FastCGI or
-Nginx/PHP-FPM; see [Production security and deployment](Production-Security-and-Deployment.md).
+Nginx/PHP-FPM; see [Production security and deployment](../Deployment-and-Operations.md).
 
 ## Requirements
 
@@ -12,7 +12,7 @@ Nginx/PHP-FPM; see [Production security and deployment](Production-Security-and-
   ODBC extension is only the PHP side of the connection.
 
 The automated test suite needs none of the database components; see
-[Testing](Testing.md).
+[Testing](../Testing.md).
 
 ## Launchers
 
@@ -29,7 +29,7 @@ start-windows.bat
 - **Windows** uses the bundled PHP runtime in `runtime/windows/php/` (no PHP,
   XAMPP, or WAMP installation needed) and loads `runtime/windows/php/php.ini`.
   The bundle's provenance and checksums are recorded in
-  [Security verification](security/Security-Verification.md#runtime-dependencies).
+  [Security verification](../assurance/Security-Verification.md#runtime-dependencies).
 - **Linux** uses `runtime/linux/php/php` when present, otherwise `php` from
   `PATH`, and loads `runtime/linux/php/php.ini`.
 
@@ -89,7 +89,7 @@ mismatches.
 
 Diagnostics go to `logs/{api,admin,database,sqlparser}/YYYY-MM-DD.txt` and
 audit records to `logs/audit/YYYY-MM-DD.jsonl`. Search by the response's
-`meta.requestId`. See [Logging](Logging.md).
+`meta.requestId`. See [Logging](../Logging.md).
 
 ## Troubleshooting
 

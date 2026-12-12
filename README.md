@@ -1,6 +1,6 @@
-# Framework
+# Generic SQL REST API Framework
 
-**SQL REST API Framework**
+**Short display name: Framework**
 
 Framework is a configurable REST API framework for SQL Server that provides
 authenticated database access, JSON queries, SQL Resources, data operations,
@@ -27,7 +27,7 @@ databases, which clients select by logical database id.
 
 Release history is in [CHANGELOG.md](CHANGELOG.md); planned work is in the
 [Roadmap](docs/Roadmap.md). Upgrading a v2.1 installation:
-[Upgrading to V3](docs/Upgrading-to-V3.md).
+[Upgrading to V3](docs/upgrades/Upgrading-to-V3.md).
 
 Frontend and backend versions are independent. Framework's current released
 version is `3.0.0`; Dashboard currently uses its own `1.0.0-dev` display
@@ -49,7 +49,7 @@ php tests/run.php
 On Windows, use `start-windows.bat`. The built-in launchers are for local
 development only. Complete first-time setup through the loopback Admin Console
 before attempting authenticated data requests. See
-[Local development](docs/Local-Development.md).
+[Local development](docs/guides/Local-Development.md).
 
 ## What it provides
 
@@ -152,7 +152,7 @@ database is the default.
 - Authorization is unchanged: role permissions apply to every registered
   database, and each login's grants are the data boundary.
 
-See [JSON request reference](docs/JSON-Request-Reference.md#database-selection)
+See [JSON request reference](docs/api/JSON-Request-Reference.md#database-selection)
 and [Limitations](docs/Limitations.md#multi-database-v3).
 
 ## Authorization
@@ -242,7 +242,7 @@ SQL Resources are server-authored SQL files. `config/sql-resources.php` sets the
 discovery root (`queries/`) and the excluded directories (by default `system`).
 It is not an authorization registry; which resources a caller may run, and
 with which filter columns, is set by [access scopes](docs/Access-Scopes.md). See
-[SQL Resource Mode](docs/SQL-Resource-Mode.md).
+[SQL Resource Mode](docs/api/SQL-Resource-Mode.md).
 
 ## CRUD data operations
 
@@ -269,7 +269,7 @@ resource:
 - Only INSERT, UPDATE, DELETE, and MERGE statements are generated; DDL is
   never generated.
 
-See [Write API](docs/Write-API.md).
+See [Write API](docs/api/Write-API.md).
 
 ## Routines
 
@@ -277,7 +277,7 @@ Routines are called by name and must exist as a user routine of the requested
 kind in the selected database (`database`, default: the default database). Functions and table-valued functions need
 `routine.execute`; stored procedures need `routine.execute` and `data.write`
 because they may modify data, and session callers must send a CSRF token. See
-[Metadata and routines](docs/Metadata-and-Routines.md).
+[Metadata and routines](docs/api/Metadata-and-Routines.md).
 
 ## Security
 
@@ -293,8 +293,8 @@ because they may modify data, and session callers must send a CSRF token. See
 - A separate, loopback-only management plane.
 - Audit and operational logging, and health endpoints.
 
-The security model and verification history are in
-[docs/security/](docs/security/Security-Model.md).
+The security model and verification history are in the
+[security architecture](docs/Security-Architecture.md).
 
 ## Configuration overview
 
@@ -306,16 +306,16 @@ root; installing a resource is a trusted backend deployment action.
 
 Do not publish runtime JSON, encryption keys, API keys, session data, logs, or
 database connection information. See
-[Database configuration](docs/Database-Configuration.md) and
-[Production security and deployment](docs/Production-Security-and-Deployment.md).
+[Database configuration](docs/Database-Integration.md) and
+[Production security and deployment](docs/Deployment-and-Operations.md).
 
 ## Deployment
 
 | Model | Use | Guide |
 |---|---|---|
-| `start-windows.bat` / `start-linux.sh` with PHP's built-in server | Local development only | [Local development](docs/Local-Development.md) |
-| Windows Server, IIS, PHP FastCGI | Production | [Windows Server IIS deployment](docs/Windows-IIS-Deployment.md) |
-| Linux, Nginx, PHP-FPM | Production | [Production security and deployment](docs/Production-Security-and-Deployment.md) |
+| `start-windows.bat` / `start-linux.sh` with PHP's built-in server | Local development only | [Local development](docs/guides/Local-Development.md) |
+| Windows Server, IIS, PHP FastCGI | Production | [Windows Server IIS deployment](docs/sop/SOP-001-Windows-IIS-Deployment.md) |
+| Linux, Nginx, PHP-FPM | Production | [Production security and deployment](docs/Deployment-and-Operations.md) |
 
 Production requires PHP 8.2 or newer with ODBC, OpenSSL, session, JSON, and
 OPcache; a Microsoft ODBC Driver for SQL Server; `GENERIC_APP_ENV=production`;
@@ -325,18 +325,18 @@ preserved across upgrades — a different key cannot read the existing
 registry. Never expose the Admin Console or SQL Parser publicly. Application
 backups cover configuration only; SQL Server backup is an operator
 responsibility. A v2.1 `database.json` keeps working until it is migrated into
-the registry; see [Upgrading to V3](docs/Upgrading-to-V3.md).
+the registry; see [Upgrading to V3](docs/upgrades/Upgrading-to-V3.md).
 
 ## Where to start
 
-- **Client developers:** [HTTP API](docs/API.md),
-  [Action reference](docs/Action-Reference.md), and
-  [Frontend integration](docs/Frontend-Integration.md).
-- **Operators:** [Local development](docs/Local-Development.md), the deployment
-  guide for your platform, and [Admin Console](docs/Admin-Console.md).
-- **Security reviewers:** [Security model](docs/security/Security-Model.md) and
-  [Security verification](docs/security/Security-Verification.md).
-- **Maintainers:** [AI development guide](docs/AI-Development-Guide.md),
+- **Client developers:** [HTTP API](docs/api/HTTP-API.md),
+  [Action reference](docs/api/Action-Reference.md), and
+  [Frontend integration](docs/guides/Frontend-Integration.md).
+- **Operators:** [Local development](docs/guides/Local-Development.md), the deployment
+  guide for your platform, and [Admin Console](docs/Administration.md).
+- **Security reviewers:** [Security model](docs/Security-Architecture.md) and
+  [Security verification](docs/assurance/Security-Verification.md).
+- **Maintainers:** [Maintainer guide](docs/guides/Maintainer-Guide.md),
   [Testing](docs/Testing.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The [documentation map](docs/README.md) lists every document.

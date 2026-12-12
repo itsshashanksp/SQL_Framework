@@ -11,7 +11,10 @@ contract until it is implemented, tested, and documented.
 | v2.0.0 | Platform expansion and security | Completed (2026-10-05) |
 | v2.1.0 | Security verification, operational hardening, and generic authorization | Completed |
 | v3.0.0 | Multi-database support for SQL Server | Completed (2026-10-09) |
-| v3.1 | Developer experience and API integration | Upcoming |
+| Stable v3.0 maintenance | Regression correction and corporate handover documentation | In Progress |
+| v3.1 | Developer experience and API integration | Planned |
+| Internal SQLite operational storage research | Preserved only on `feature/sqlite-internal-storage` | On Hold |
+| Production qualification | Target-host, live SQL Server, recovery, and external assurance evidence | Blocked |
 
 ## Completed
 
@@ -36,7 +39,7 @@ suite. See the [changelog](../CHANGELOG.md#200---2026-10-05).
   review, static security analysis, authorization and API security testing,
   passive DAST and penetration-test preparation, architecture and operational
   hardening, and final repository-level verification. Results and every finding
-  are in [Security verification](security/Security-Verification.md).
+  are in [Security verification](assurance/Security-Verification.md).
 - **Generic authorization model:** the application-specific registries
   (`query-sources.php`, `write-resources.php`, `routine-resources.php`) and
   per-role `sqlResources`/`writeResources` scopes were removed. Sessions, API
@@ -57,7 +60,7 @@ deferred; they are listed under [Deferred](#deferred).
 Several SQL Server server profiles and databases behind logical database ids,
 with same-server cross-database SELECT. SQL Server remains the only engine.
 See the [changelog](../CHANGELOG.md#300---2026-10-09) and
-[Upgrading to V3](Upgrading-to-V3.md).
+[Upgrading to V3](upgrades/Upgrading-to-V3.md).
 
 | # | Scope | Status | Commit |
 |---|---|---|---|
@@ -82,9 +85,21 @@ caching and cross-database metadata federation; cross-database write sources;
 encryption-key re-encryption tooling. Execution against a real SQL Server was
 not part of the repository verification.
 
+## Current baseline
+
+The stable baseline is version `3.0.0` plus unreleased maintenance recorded in
+the changelog. It remains SQL Server-only and uses JSON files for internal
+operational configuration. Current handover maintenance corrects one outdated
+test assertion and reorganizes documentation; it does not change production
+application behavior.
+
+The internal SQLite storage initiative is **On Hold**. Its complete engineering
+history and continuation point remain on the dedicated
+`feature/sqlite-internal-storage` branch and are not part of the stable product.
+
 ## Upcoming
 
-### v3.1 — Developer experience and API integration
+### v3.1 — Developer experience and API integration — Planned
 
 - OpenAPI specification;
 - Postman collection and client integration examples;
@@ -102,12 +117,12 @@ Known items without a scheduled milestone:
 - Encryption-key re-encryption tooling for the database registry.
 - Informational static-analysis findings SSA-13 – SSA-16 and SSA-18 – SSA-20;
   see
-  [Security verification](security/Security-Verification.md#findings-register).
+  [Security verification](assurance/Security-Verification.md#findings-register).
 - **External penetration test** (deferred from v2.1.4): authenticated dynamic
   testing, session and rate-limit testing over HTTPS, injection testing against
   a SQL Server test database, TLS and deployed IIS or Nginx behavior, and the
   Admin loopback boundary behind production hosting. The handoff is ready:
-  [Penetration-test preparation](security/Penetration-Test-Preparation.md).
+  [Penetration-test preparation](assurance/Penetration-Test-Preparation.md).
 - **Target-host validation** of IIS/FastCGI, Nginx/PHP-FPM, TLS, ACLs, session
   storage, and live SQL Server behavior, including the generic write and
   routine paths.
@@ -125,6 +140,20 @@ Explicit transactions, query and metadata caching, query profiling, distributed
 rate limiting and session state, webhooks and events, multi-tenancy, other
 database engines (MySQL, PostgreSQL, MariaDB), cross-server queries, and
 per-database authorization have been considered. None is scheduled.
+
+## Qualification requirements — Blocked
+
+Production acceptance remains blocked pending organization-approved evidence
+for the intended target environment:
+
+- live IIS/FastCGI or Nginx/PHP-FPM, TLS, ACL, session, and route validation;
+- dedicated non-production SQL Server integration coverage for V3 behavior;
+- application-configuration and SQL Server data recovery rehearsal;
+- authenticated external penetration testing or explicit risk disposition;
+- approved operational ownership, escalation, retention, RTO, and RPO inputs.
+
+Automated repository tests and completed documentation do not by themselves
+constitute native platform qualification or organizational production approval.
 
 ## Out of scope
 

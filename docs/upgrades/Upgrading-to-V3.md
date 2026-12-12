@@ -14,13 +14,13 @@ upgrade on a test installation first.
   display name, the server profile, and the SQL Server database name, called
   the catalog). One database is the **default**. Each entry is encrypted
   separately with the same `GENERIC_SQL_API_ENCRYPTION_KEY`. See
-  [Database configuration](Database-Configuration.md).
+  [Database configuration](../Database-Integration.md).
 - **Logical database selection.** SELECT, set-operation, metadata, routine,
   write, and SQL Resource requests may name a registered database with
   `"database": "<id>"`. Requests without it use the default database and
   behave as in V2. Physical database names, servers, and credentials are never
   accepted from clients. See
-  [JSON request reference](JSON-Request-Reference.md#database-selection).
+  [JSON request reference](../api/JSON-Request-Reference.md#database-selection).
 - **Cross-database SELECT.** Databases of one server profile can be combined
   in one SELECT, set operation, or SQL Resource, executed as one statement on
   one connection. Databases of different server profiles cannot
@@ -52,7 +52,7 @@ Check these before upgrading:
    nor `OPENQUERY`, `OPENROWSET`, or `OPENDATASOURCE`. Address another
    registered database with a placeholder:
    `FROM {{database:inventory}}.dbo.Product`. See
-   [SQL Resource authoring](SQL-Resource-Authoring.md#database-placeholders).
+   [SQL Resource authoring](../guides/SQL-Resource-Authoring.md#database-placeholders).
    Find affected files before upgrading, for example by searching `queries/`
    for `..`, `].[`, `OPENQUERY`, and names with two dots.
 2. **A resource with placeholders runs on its first placeholder's database**:
@@ -68,7 +68,7 @@ Check these before upgrading:
 5. **Error responses.** Some failures that V2 reported as `500 INTERNAL_ERROR`
    now have specific codes, for example `503 DATABASE_CONNECTION_FAILED`,
    `504 DATABASE_CONNECTION_TIMEOUT`, and `422 COLLATION_CONFLICT`. See
-   [Errors and validation](Errors-and-Validation.md).
+   [Errors and validation](../api/Errors-and-Validation.md).
 6. **Rate-limit state** can be relocated with `GENERIC_SECURITY_STORAGE_DIR`
    (default unchanged: `storage/security`).
 
@@ -94,7 +94,7 @@ are otherwise unchanged.
 ## Upgrade
 
 1. Deploy the V3 code as for any update (on IIS, [Windows Server IIS
-   deployment, section 22.1](Windows-IIS-Deployment.md#221-update-procedure)),
+   deployment, section 7.22.1](../sop/SOP-001-Windows-IIS-Deployment.md#7221-update-procedure)),
    keeping `database/config/`, the runtime configuration directory,
    `runtime/secrets/`, `logs/`, `storage/`, and backups.
 2. Run `scripts/bootstrap-runtime-configuration.php` (with

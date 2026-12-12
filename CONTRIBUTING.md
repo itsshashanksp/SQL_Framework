@@ -5,7 +5,7 @@ contract, security boundaries, database-independent testability, and backward
 compatibility unless a migration is explicitly documented. Keep Dashboard and
 report-presentation changes in the frontend repository.
 
-Read the [AI development guide](docs/AI-Development-Guide.md) before changing
+Read the [Maintainer guide](docs/guides/Maintainer-Guide.md) before changing
 code: it lists the repository boundaries, the security-relevant request flow,
 and common regression risks.
 
@@ -68,7 +68,7 @@ or encryption keys to CI.
 - Planned work belongs only in [docs/Roadmap.md](docs/Roadmap.md).
 - Add user-visible changes to `CHANGELOG.md` under `[Unreleased]`.
 - Record security findings in
-  [docs/security/Security-Verification.md](docs/security/Security-Verification.md).
+  [security verification](docs/assurance/Security-Verification.md).
 - Keep public examples generic and run `php tests/ExampleLibraryTest.php` when
   examples or their documentation changes.
 - Use relative links inside this repository and the published Dashboard URL for

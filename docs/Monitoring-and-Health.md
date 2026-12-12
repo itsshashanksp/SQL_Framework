@@ -19,7 +19,7 @@ routes `/api/health/live` and `/api/health/ready` behave exactly like
 returns the development process metadata. The Nginx example routes only the two
 probes; the IIS API application also allows direct `health.php` requests, which
 therefore return that metadata (SSA-14 in
-[Security verification](security/Security-Verification.md)).
+[Security verification](assurance/Security-Verification.md)).
 
 The probe responses contain only a status, safe category, service/version, and
 the four readiness check results. They never return paths, credentials, keys,
@@ -147,7 +147,7 @@ configuration.
 Under IIS/FastCGI, IIS application-pool and FastCGI worker availability are
 separate from application readiness. Apply the example rewrite rules, secure
 the application pool identity, and monitor both the HTTP signals and SQL Server
-using platform tooling. [Windows Server IIS deployment](Windows-IIS-Deployment.md#19-verify-the-deployment)
+using platform tooling. [Windows Server IIS deployment](sop/SOP-001-Windows-IIS-Deployment.md#719-verify-the-deployment)
 lists the expected production health results.
 
 Under Nginx/PHP-FPM, Nginx, the PHP-FPM pool, application readiness, and SQL
@@ -173,7 +173,7 @@ timeouts, and monitoring cadence. Local regression tests do not validate a
 live SQL Server or multi-worker shared-filesystem deployment.
 
 Target-host procedures are in
-[Production security and deployment](Production-Security-and-Deployment.md#operator-checklists). In
+[Production security and deployment](Deployment-and-Operations.md#operator-checklists). In
 production, API and SQL Parser infrastructure is explicitly externally managed
 while application availability remains Admin-controlled. A disabled runtime is
 an intentional application state, not a claim that IIS/Nginx/FastCGI or PHP-FPM

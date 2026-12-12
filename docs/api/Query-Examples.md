@@ -256,4 +256,4 @@ Add execution metadata when runtime output controls are needed:
 
 See [JSON Request Reference](JSON-Request-Reference.md) for all accepted properties,
 [Query function reference](Query-Functions.md) for every usable function, and
-[Capability matrix](Capability-Matrix.md) for mode boundaries.
+[Capability matrix](../Capability-Matrix.md) for mode boundaries.

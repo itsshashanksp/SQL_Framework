@@ -2,7 +2,7 @@
 
 This document describes identities, API authentication modes, sessions, managed
 API keys, the fixed role model, and user-management actions. The security
-boundaries behind them are in [Security model](security/Security-Model.md).
+boundaries behind them are in [Security model](Security-Architecture.md).
 
 ## Identities
 
@@ -38,7 +38,7 @@ The normal API's mode is set in **Admin Console → Configuration → Security**
 API keys are accepted only in the `X-API-Key` header; they are not bearer
 tokens and never create browser sessions. Actions beginning with `auth.` or
 `admin.` always require a session, whatever the mode, and Admin actions also
-require the Admin gate (see [Admin Console](Admin-Console.md)).
+require the Admin gate (see [Admin Console](Administration.md)).
 
 ## Sessions and CSRF
 
@@ -60,7 +60,7 @@ absolute timeouts.
 Session-authenticated mutations (writes, stored procedures, frontend
 user changes, and Admin mutations) require the token in `X-CSRF-Token`.
 API-key requests do not use CSRF. Cookie, CORS, and session-storage details
-are in [Security model](security/Security-Model.md#sessions-csrf-and-cors).
+are in [Security model](Security-Architecture.md#sessions-csrf-and-cors).
 
 ## Managed API keys
 
@@ -110,7 +110,7 @@ edited into unsafe combinations.
   parameters, and the database login's permissions still apply.
 
 The permission matrix and per-action minimum privileges are in
-[Security model](security/Security-Model.md#roles-and-permissions).
+[Security model](Security-Architecture.md#roles-and-permissions).
 
 ## Backend user administration
 

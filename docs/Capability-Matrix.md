@@ -58,5 +58,5 @@ version supports it.
 | API authentication/authorization | `none`, session, managed/legacy API key, or session + API key; fixed roles and permissions; administrator-session-only management |
 | Database provider | Microsoft SQL Server through ODBC only |
 
-For exact shapes use [Action reference](Action-Reference.md); for unsupported
+For exact shapes use [Action reference](api/Action-Reference.md); for unsupported
 boundaries and workarounds use [Current limitations](Limitations.md).

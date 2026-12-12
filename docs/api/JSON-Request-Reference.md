@@ -27,8 +27,8 @@ Unknown top-level properties are rejected for every action.
 
 Identifiers use `^[A-Za-z_][A-Za-z0-9_.]*$`: letters/underscore first, then letters, digits, underscores, or dot qualifiers. This is syntax validation; SELECT builders also check tables and columns against live metadata.
 
-The `sql` action overview is documented in [API](API.md#controlled-sql-resource-request).
-Backend developers should use [SQL Resource authoring](SQL-Resource-Authoring.md)
+The `sql` action overview is documented in [API](HTTP-API.md#controlled-sql-resource-request).
+Backend developers should use [SQL Resource authoring](../guides/SQL-Resource-Authoring.md)
 for discovery and file details.
 Resource IDs use slash-separated segments matching
 `[A-Za-z0-9][A-Za-z0-9_-]*`. They resolve to discovered `.sql` files beneath the
@@ -348,7 +348,7 @@ Metadata actions and routines accept a top-level `database` the same way; see
 [Metadata and routines](Metadata-and-Routines.md). A SQL Resource names its
 databases with `{{database:id}}` placeholders, or takes the request's
 `database` when it has none; see
-[SQL Resource authoring](SQL-Resource-Authoring.md#database-placeholders).
+[SQL Resource authoring](../guides/SQL-Resource-Authoring.md#database-placeholders).
 `metadata.databases` lists the ids that can be named. Writes accept one
 top-level `database` as their single target. Cross-server queries are not
 supported.

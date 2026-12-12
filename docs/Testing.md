@@ -14,7 +14,7 @@ php -n tests/run.php
 ```
 
 Both must pass: `-n` runs without any `php.ini`, which catches tests that depend
-on host settings. `tests/run.php` runs the 66 registered suites in order and
+on host settings. `tests/run.php` runs the 68 registered suites in order and
 stops at the first failure.
 
 Tests never write the deployment's state. Unless the caller sets them,
@@ -91,8 +91,8 @@ Before production use, validate on the target host:
   plans against the deployment database.
 - IIS/FastCGI or Nginx/PHP-FPM routing, TLS, headers, sessions, CORS/CSRF, and
   file permissions, using the checklists in
-  [Production security and deployment](Production-Security-and-Deployment.md#deployment-verification).
+  [Production security and deployment](Deployment-and-Operations.md#deployment-verification).
 - Load and concurrency behavior of the real worker pool.
 
 Security verification history and the outstanding external penetration test
-are in [Security verification](security/Security-Verification.md).
+are in [Security verification](assurance/Security-Verification.md).

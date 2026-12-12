@@ -2,10 +2,32 @@
 
 This document explains how the backend is structured and how a request flows
 through it. Security boundaries are detailed in
-[Security model](security/Security-Model.md); the public contract is in
-[HTTP API](API.md).
+[Security model](Security-Architecture.md); the public contract is in
+[HTTP API](api/HTTP-API.md).
 
 ## Overview
+
+```mermaid
+flowchart TD
+    Client[Frontend / API client] --> Web[IIS or Nginx / PHP runtime]
+    Operator[Authorized operator] --> Admin[Admin Console boundary]
+    Web --> API[Framework API]
+    Web --> Health[Liveness and readiness]
+    Web --> Parser[SQL Parser]
+    API --> Middleware[Authentication, authorization, scopes, CSRF, limits]
+    Middleware --> Validation[Validation and normalization]
+    Validation --> Planning[Database selection and query planning]
+    Planning --> Execution[Controllers, services, repositories, QueryEngine]
+    Execution --> SQL[(Microsoft SQL Server)]
+    API --> JSON[(Internal JSON operational storage)]
+    Admin --> JSON
+    Admin --> SQL
+    Parser --> Parsed[API JSON output only]
+```
+
+The SQL Parser has no path to SQL Server or operational configuration. JSON
+operational storage contains Framework configuration and state; it is not an
+application-data database.
 
 ```text
 Client (frontend, API client, operator browser)
@@ -21,7 +43,7 @@ HTTP boundaries
   ↓
 Middleware (app/Middleware)
   availability, authentication, rate limiting, CSRF, logging,
-  authorization, database availability
+  authorization, access scopes, database availability
   ↓
 Request validation and normalization (app/Requests)
   ↓
@@ -84,8 +106,8 @@ Microsoft SQL Server through ODBC is the only database engine in V3.
 |---|---|
 | `api/index.php` | Public API front controller: CORS and preflight, bounded JSON body, middleware, setup/session/frontend-user actions, validation, normalization, controller dispatch |
 | `api/health.php` | Public liveness and readiness probes |
-| `admin/` | Admin Console UI and loopback Admin API: setup, configuration, users, API keys, health, availability, backups. See [Admin Console](Admin-Console.md) |
-| `sqlparser/` | Independent, non-executing SQL-to-JSON converter. See [SQL Parser](SQL-Parser-Generator.md) |
+| `admin/` | Admin Console UI and loopback Admin API: setup, configuration, users, API keys, health, availability, backups. See [Admin Console](Administration.md) |
+| `sqlparser/` | Independent, non-executing SQL-to-JSON converter. See [SQL Parser](guides/SQL-Parser.md) |
 | `app/Middleware/` | Authentication, rate limiting, frontend-user and Admin authorization, CSRF, logging, authorization, application and database availability |
 | `app/Requests/` | Public contract validators and the normalizer that maps public JSON to the private builder model |
 | `app/Controllers/`, `app/Services/` | Thin orchestration; no SQL construction |
@@ -111,10 +133,13 @@ method, content type, CORS, bounded JSON body
   → reject admin.*, setup.createAdmin, auth.users.*, auth.apiKeys.*, auth.roles.list (404)
   → ApplicationRuntimeMiddleware (production availability gate)
   → AuthenticationMiddleware → ApiRateLimitMiddleware
-  → FrontendUserAuthorizationMiddleware → CsrfProtectionMiddleware
+  → FrontendUserAuthorizationMiddleware → ChartConfigurationAuthorizationMiddleware
+  → CsrfProtectionMiddleware
   → setup.*, auth.*, auth.frontendUsers.* are dispatched here
-  → AuthorizationMiddleware → DatabaseAvailabilityMiddleware
+  → AuthorizationMiddleware → AccessScopeGate (before availability)
+  → DatabaseAvailabilityMiddleware
   → QueryRequestValidator → QueryRequestNormalizer
+  → DatabaseQueryPlanner → AccessScopeGate (after planning)
   → QueryController | SQLController | WriteController | MetadataController
   → service → repository → builders → QueryEngine
   → Response (success envelope) or ExceptionHandler (error envelope)
@@ -142,7 +167,7 @@ envelope:
   values against that metadata; the write builders produce bracket-quoted identifiers and
   parameters, capture `OUTPUT` into a table variable for affected-row counts and
   identities, and use one `MERGE ... WITH (HOLDLOCK)` for UPSERT. See
-  [Write API](Write-API.md).
+  [Write API](api/Write-API.md).
 
 Routines follow the same pattern: `RoutineResolver` parses the name, rejects
 system procedures, and confirms the routine's kind and declared parameter count
@@ -228,9 +253,9 @@ database/config/databases.json
 ```
 
 Until a V2 `database.json` is migrated, it is read as the `default` server
-profile and `default` database; see [Upgrading to V3](Upgrading-to-V3.md).
+profile and `default` database; see [Upgrading to V3](upgrades/Upgrading-to-V3.md).
 
-See [Database configuration](Database-Configuration.md).
+See [Database configuration](Database-Integration.md).
 
 ## Timeouts and cancellation
 
@@ -256,7 +281,7 @@ concurrency. Setting `GENERIC_APP_ENV=production` turns the Admin lifecycle
 actions into application availability controls stored in
 `application-runtime-state.json`; disabled API or SQL Parser requests return
 `503 SERVICE_UNAVAILABLE`. In development, the launchers and Admin Console run
-real local processes with PHP's built-in server. See [Admin Console](Admin-Console.md).
+real local processes with PHP's built-in server. See [Admin Console](Administration.md).
 
 Runtime JSON files are written through `JsonFileStore` with I/O locks and atomic
 replacement; read-modify-write operations take additional operation locks.

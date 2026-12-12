@@ -3,7 +3,7 @@
 This guide is for backend maintainers who add or review SQL Resources: reviewed,
 server-owned, read-only `.sql` files that clients execute by ID. The client
 request contract (`execution` metadata, runtime filters, sorting, pagination) is
-in [SQL Resource Mode](SQL-Resource-Mode.md).
+in [SQL Resource Mode](../api/SQL-Resource-Mode.md).
 
 ## Discovery settings
 
@@ -31,7 +31,7 @@ Hidden directories are never discoverable.
 
 Runtime report and widget resources are deployment-owned and ignored by Git.
 Tracked, opt-in samples live outside discovery under `examples/sql-resources/`;
-see the [example library](Example-Library.md) before copying one into `queries/`.
+see the [example library](../Example-Library.md) before copying one into `queries/`.
 
 Create a file under the root:
 

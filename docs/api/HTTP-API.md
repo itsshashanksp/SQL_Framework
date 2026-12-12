@@ -116,7 +116,7 @@ basename preserves short IDs such as `item` and `customer`, but the relative ID
 is preferred and required when basenames are ambiguous.
 
 See [SQL Resource Mode](SQL-Resource-Mode.md) and
-[SQL Resource authoring](SQL-Resource-Authoring.md).
+[SQL Resource authoring](../guides/SQL-Resource-Authoring.md).
 
 
 ### CRUD write requests
@@ -124,7 +124,7 @@ See [SQL Resource Mode](SQL-Resource-Mode.md) and
 Writes name their target in `table` (`Table` or `Schema.Table`) and, optionally,
 its one database in `database` (default: the default database). Any user table
 of a registered database can be written by a caller holding `data.write` and an
-unrestricted [access scope](Access-Scopes.md); there is no per-table write
+unrestricted [access scope](../Access-Scopes.md); there is no per-table write
 registration. System schemas and cross-database names are
 rejected, and the table and its columns are validated against live metadata.
 
@@ -296,8 +296,8 @@ Public sorting uses validated logical fields or a selected alias and `ASC`/`DESC
 
 ## Capability and limitation references
 
-The authoritative cross-mode comparison is [Capability matrix](Capability-Matrix.md).
-Use [Current limitations](Limitations.md) for intentional public boundaries and
+The authoritative cross-mode comparison is [Capability matrix](../Capability-Matrix.md).
+Use [Current limitations](../Limitations.md) for intentional public boundaries and
 [Query function reference](Query-Functions.md) for the exact usable function set,
 including the internal-only `TIMEFROMPARTS` mismatch.
 

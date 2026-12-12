@@ -220,6 +220,6 @@ Browser session clients must obtain `auth.csrf`, retain cookies, and send the
 token for state-changing operations. CORS is not authentication; production
 deployments still require HTTPS and appropriate network controls.
 
-Next: [Action reference](Action-Reference.md),
-[JSON request reference](JSON-Request-Reference.md), and
-[Response reference](Response-Reference.md).
+Next: [Action reference](../api/Action-Reference.md),
+[JSON request reference](../api/JSON-Request-Reference.md), and
+[Response reference](../api/Response-Reference.md).

@@ -8,7 +8,7 @@ SQL API Framework backend. It contains no credentials, keys, hashes, or other
 secrets; test credentials are provisioned and handed over separately (see
 [Test accounts and data](#test-accounts-and-data)).
 
-Background: [Security model](Security-Model.md) describes the controls under
+Background: [Security model](../Security-Architecture.md) describes the controls under
 test, and [Security verification](Security-Verification.md) records what has
 already been verified and every known finding.
 
@@ -34,9 +34,9 @@ already been verified and every known finding.
 | Frontend | Static single-page application | `/` | Uses the public API session |
 
 Request surfaces, middleware order, and the role model are in
-[Security model](Security-Model.md#request-surfaces). Production hosting is in
-[Production security and deployment](../Production-Security-and-Deployment.md)
-and [Windows Server IIS deployment](../Windows-IIS-Deployment.md).
+[Security model](../Security-Architecture.md#request-surfaces). Production hosting is in
+[Production security and deployment](../Deployment-and-Operations.md)
+and [Windows Server IIS deployment](../sop/SOP-001-Windows-IIS-Deployment.md).
 
 ## Scope
 
